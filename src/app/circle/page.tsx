@@ -1,7 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
+import { Doughnut } from 'react-chartjs-2';
 import { fetchLatestBlock, categorizeTransactions, getNextBlock } from '@/services/monadService';
+import Navbar from '@/components/Navbar';
+
+ChartJS.register(ArcElement, Tooltip, Legend);
 
 interface Transaction {
   hash?: string;
@@ -14,6 +19,7 @@ interface Transaction {
 interface CategoryData {
   count: number;
   transactions: Transaction[];
+  averageValue: number;
 }
 
 interface Categories {
@@ -26,140 +32,285 @@ interface Categories {
 
 export default function CircleVisualization() {
   const [txCategories, setTxCategories] = useState<Categories>({
-    nft: { count: 0, transactions: [] },
-    transfer: { count: 0, transactions: [] },
-    swap: { count: 0, transactions: [] },
-    stake: { count: 0, transactions: [] },
-    bridge: { count: 0, transactions: [] },
+    nft: { count: 0, transactions: [], averageValue: 0 },
+    transfer: { count: 0, transactions: [], averageValue: 0 },
+    swap: { count: 0, transactions: [], averageValue: 0 },
+    stake: { count: 0, transactions: [], averageValue: 0 },
+    bridge: { count: 0, transactions: [], averageValue: 0 },
   });
 
   const [latestBlockHash, setLatestBlockHash] = useState<string>('');
-  const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
+  const [blockNumber, setBlockNumber] = useState<string>('');
+  const [totalTransactions, setTotalTransactions] = useState<number>(0);
+  const [transitionData, setTransitionData] = useState<{
+    categories: Categories;
+    blockHash: string;
+    blockNumber: string;
+    total: number;
+  } | null>(null);
 
   useEffect(() => {
     let isSubscribed = true;
+    let transitionTimeout: NodeJS.Timeout;
+
+    const updateStateWithTransition = (
+      newCategories: Categories,
+      newHash: string,
+      newBlockNumber: string,
+      newTotal: number
+    ) => {
+      setTransitionData({
+        categories: newCategories,
+        blockHash: newHash,
+        blockNumber: newBlockNumber,
+        total: newTotal
+      });
+
+      if (transitionTimeout) {
+        clearTimeout(transitionTimeout);
+      }
+
+      transitionTimeout = setTimeout(() => {
+        if (isSubscribed) {
+          setTxCategories(newCategories);
+          setLatestBlockHash(newHash);
+          setBlockNumber(newBlockNumber);
+          setTotalTransactions(newTotal);
+          setTransitionData(null);
+        }
+      }, 100);
+    };
 
     const fetchData = async () => {
       try {
         const nextBlock = await getNextBlock();
         
         if (nextBlock && isSubscribed) {
-          setLatestBlockHash(nextBlock.hash);
-          const categories = categorizeTransactions(nextBlock.transactions);
-          setTxCategories(categories);
+          const newCategories = categorizeTransactions(nextBlock.transactions);
+          const newBlockNumber = nextBlock.number ? parseInt(nextBlock.number, 16).toString() : '';
+          const newTotal = Object.values(newCategories).reduce(
+            (sum, category) => sum + category.count,
+            0
+          );
+
+          if (nextBlock.hash !== latestBlockHash) {
+            updateStateWithTransition(newCategories, nextBlock.hash, newBlockNumber, newTotal);
+          }
         }
       } catch (error) {
         console.error('Error fetching data:', error);
       }
     };
 
-    // Initial fetch
     fetchData();
-
-    // Set up interval to check for new blocks every 50ms
     const interval = setInterval(fetchData, 50);
 
     return () => {
       isSubscribed = false;
+      if (transitionTimeout) {
+        clearTimeout(transitionTimeout);
+      }
       clearInterval(interval);
     };
-  }, []); // Remove latestBlockHash dependency
+  }, [latestBlockHash]);
 
-  // Calculate the total number of transactions
-  const totalTransactions = Object.values(txCategories).reduce(
-    (sum, category) => sum + category.count,
-    0
-  );
+  const displayData = transitionData || {
+    categories: txCategories,
+    blockHash: latestBlockHash,
+    blockNumber: blockNumber,
+    total: totalTransactions
+  };
 
-  // Calculate circle sizes and positions
-  const calculateCircleProperties = () => {
-    const baseSize = 100; // Base circle size
-    const maxSize = 400; // Maximum circle size
-    const centerX = 450; // Center of the visualization
-    const centerY = 300;
-    const radius = 200; // Distance from center for category circles
+  // Calculate percentages for progress bars
+  const calculatePercentages = () => {
+    const data = transitionData?.categories || txCategories;
+    const total = Object.values(data).reduce(
+      (sum, category) => sum + category.count,
+      0
+    );
+    
+    return {
+      transfer: (data.transfer.count / total) * 100 || 0,
+      nft: (data.nft.count / total) * 100 || 0,
+      bridge: (data.bridge.count / total) * 100 || 0,
+      swap: (data.swap.count / total) * 100 || 0
+    };
+  };
 
-    return Object.entries(txCategories).map(([category, data], index) => {
-      const angle = (index * 2 * Math.PI) / 5; // Divide circle into 5 parts
-      const size = Math.max(baseSize, Math.min(maxSize, baseSize + (data.count * 50)));
-      
-      return {
-        category,
-        size,
-        x: centerX + radius * Math.cos(angle),
-        y: centerY + radius * Math.sin(angle),
-        count: data.count,
-      };
-    });
+  const percentages = calculatePercentages();
+
+  const chartData = {
+    labels: ['Transfer', 'NFT', 'Swap', 'Others'],
+    datasets: [
+      {
+        data: [
+          displayData.categories.transfer.count,
+          displayData.categories.nft.count,
+          displayData.categories.swap.count,
+          displayData.categories.bridge.count,
+        ],
+        backgroundColor: [
+          'rgba(147, 51, 234, 0.8)',  // Purple
+          'rgba(59, 130, 246, 0.8)',  // Blue
+          'rgba(236, 72, 153, 0.8)',  // Pink
+          'rgba(16, 185, 129, 0.8)',  // Green
+        ],
+        borderColor: [
+          'rgba(147, 51, 234, 1)',    // Purple
+          'rgba(59, 130, 246, 1)',    // Blue
+          'rgba(236, 72, 153, 1)',    // Pink
+          'rgba(16, 185, 129, 1)',    // Green
+        ],
+        borderWidth: 1,
+      },
+    ],
+  };
+
+  const chartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'right' as const,
+        labels: {
+          color: '#FFFFFF',
+          font: {
+            family: 'var(--font-geist-mono)',
+          },
+        },
+      },
+      tooltip: {
+        callbacks: {
+          label: function(context: any) {
+            const label = context.label || '';
+            const value = context.raw || 0;
+            const total = context.dataset.data.reduce((a: number, b: number) => a + b, 0);
+            const percentage = ((value / total) * 100).toFixed(1);
+            return `${label}: ${value} (${percentage}%)`;
+          }
+        }
+      }
+    },
   };
 
   return (
-    <main className="min-h-screen p-12 bg-black overflow-hidden">
-      <h1 className="text-4xl font-bold mb-16 text-center text-white">
-        Transaction Volume Visualization
-      </h1>
-      
-      <div className="text-center text-white mb-8 font-mono">
-        Latest Block: {latestBlockHash || 'Loading...'}
+    <main className="min-h-screen p-12 bg-black overflow-hidden flex">
+      <Navbar />
+
+      {/* Progress Bars Section */}
+      <div className="w-64 flex flex-col gap-6 mr-8 text-white mt-16">
+        <h3 className="text-xl font-bold mb-4">Transaction Types</h3>
+        
+        {/* Transfer Progress Bar */}
+        <div className="flex flex-col">
+          <div className="flex justify-between mb-2">
+            <span className="font-mono">Transfer</span>
+            <span className="font-mono transition-all duration-300">{displayData.categories.transfer.count}</span>
+          </div>
+          <div className="h-4 bg-gray-800 rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-gradient-to-r from-purple-600 to-purple-900 transition-all duration-500"
+              style={{ width: `${percentages.transfer}%` }}
+            />
+          </div>
+          <div className="text-xs text-purple-400 mt-1 font-mono transition-all duration-300">
+            Avg: {displayData.categories.transfer.averageValue.toFixed(4)} Monad
+          </div>
+        </div>
+
+        {/* NFT Progress Bar */}
+        <div className="flex flex-col">
+          <div className="flex justify-between mb-2">
+            <span className="font-mono">NFT</span>
+            <span className="font-mono">{displayData.categories.nft.count}</span>
+          </div>
+          <div className="h-4 bg-gray-800 rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-gradient-to-r from-blue-500 to-blue-800 transition-all duration-500"
+              style={{ width: `${percentages.nft}%` }}
+            />
+          </div>
+          <div className="text-xs text-purple-400 mt-1 font-mono">
+            Avg: {displayData.categories.nft.averageValue.toFixed(4)} Monad
+          </div>
+        </div>
+
+        {/* Others Progress Bar */}
+        <div className="flex flex-col">
+          <div className="flex justify-between mb-2">
+            <span className="font-mono">Others</span>
+            <span className="font-mono">{displayData.categories.bridge.count}</span>
+          </div>
+          <div className="h-4 bg-gray-800 rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-gradient-to-r from-green-500 to-green-800 transition-all duration-500"
+              style={{ width: `${percentages.bridge}%` }}
+            />
+          </div>
+          <div className="text-xs text-purple-400 mt-1 font-mono">
+            Avg: {displayData.categories.bridge.averageValue.toFixed(4)} Monad
+          </div>
+        </div>
+
+        {/* Swap Progress Bar */}
+        <div className="flex flex-col">
+          <div className="flex justify-between mb-2">
+            <span className="font-mono">Swap</span>
+            <span className="font-mono">{displayData.categories.swap.count}</span>
+          </div>
+          <div className="h-4 bg-gray-800 rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-gradient-to-r from-pink-500 to-pink-800 transition-all duration-500"
+              style={{ width: `${percentages.swap}%` }}
+            />
+          </div>
+          <div className="text-xs text-purple-400 mt-1 font-mono">
+            Avg: {displayData.categories.swap.averageValue.toFixed(4)} Monad
+          </div>
+        </div>
+
+        {/* Total Transactions */}
+        <div className="mt-4 pt-4 border-t border-gray-700">
+          <div className="flex justify-between">
+            <span className="font-mono">Total</span>
+            <span className="font-mono">{displayData.total}</span>
+          </div>
+          <div className="text-xs text-purple-400 mt-1 font-mono">
+            Overall Avg: {(
+              (displayData.categories.transfer.averageValue * displayData.categories.transfer.count +
+               displayData.categories.nft.averageValue * displayData.categories.nft.count +
+               displayData.categories.bridge.averageValue * displayData.categories.bridge.count +
+               displayData.categories.swap.averageValue * displayData.categories.swap.count) /
+              (displayData.total || 1)
+            ).toFixed(4)} Monad
+          </div>
+        </div>
       </div>
 
-      <svg width="900" height="600" className="mx-auto">
-        {/* Center circle showing total transactions */}
-        <circle
-          cx="450"
-          cy="300"
-          r={Math.max(50, Math.min(150, 50 + totalTransactions * 2))}
-          fill="#200052"
-          stroke="#836EF9"
-          strokeWidth="2"
-          opacity="0.8"
-        />
-        <text
-          x="450"
-          y="300"
-          textAnchor="middle"
-          dominantBaseline="middle"
-          fill="#FFFFFF"
-          fontSize="16"
-        >
-          Total: {totalTransactions}
-        </text>
+      {/* Main Visualization */}
+      <div className="flex-1">
+        <h1 className="text-4xl font-bold mb-16 text-center text-white mt-16">
+          Transaction Distribution
+        </h1>
+        
+        <div className="text-center text-white mb-8 space-y-2">
+          <div className="font-mono transition-all duration-300">
+            Latest Block: {displayData.blockHash || 'Loading...'}
+          </div>
+          <div className="font-mono text-purple-400 transition-all duration-300">
+            Block Number: {displayData.blockNumber || 'Loading...'}
+          </div>
+          <div className="font-mono text-purple-400 transition-all duration-300">
+            Total Transactions: {displayData.total}
+          </div>
+        </div>
 
-        {/* Category circles */}
-        {calculateCircleProperties().map(({ category, size, x, y, count }) => (
-          <g key={category}>
-            <circle
-              cx={x}
-              cy={y}
-              r={size / 2}
-              fill="url(#circle-gradient)"
-              stroke="#836EF9"
-              strokeWidth="2"
-              opacity="0.8"
-              className="transition-all duration-500"
-            />
-            <text
-              x={x}
-              y={y}
-              textAnchor="middle"
-              dominantBaseline="middle"
-              fill="#FFFFFF"
-              fontSize="14"
-              className="font-mono"
-            >
-              {`${category}: ${count}`}
-            </text>
-          </g>
-        ))}
-
-        {/* Gradient definition */}
-        <defs>
-          <linearGradient id="circle-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" style={{ stopColor: '#836EF9', stopOpacity: 0.8 }} />
-            <stop offset="100%" style={{ stopColor: '#200052', stopOpacity: 0.9 }} />
-          </linearGradient>
-        </defs>
-      </svg>
+        <div className="flex justify-center items-center">
+          <div className="w-[600px] h-[600px]">
+            <Doughnut data={chartData} options={chartOptions} />
+          </div>
+        </div>
+      </div>
     </main>
   );
 } 

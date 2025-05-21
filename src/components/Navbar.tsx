@@ -23,6 +23,12 @@ export default function Navbar() {
         >
           Bubble View
         </Link>
+        <Link 
+          href="/circle" 
+          className={`font-mono ${isActive('/circle')}`}
+        >
+          Circle View
+        </Link>
       </div>
     </nav>
   );
