@@ -32,9 +32,42 @@ interface Categories {
   bridge: CategoryData;
 }
 
+let currentBlockNumber: number | null = null;
+let isLatestBlock: boolean = false;
+
+export async function getBlockByNumber(blockNumber: number): Promise<Block> {
+  try {
+    const hexBlockNumber = '0x' + blockNumber.toString(16);
+    const response = await fetch('https://monad-testnet.rpc.hypersync.xyz ', {
+      method: 'POST',
+      headers: {
+        'accept': 'application/json',
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        id: 0,
+        jsonrpc: '2.0',
+        method: 'eth_getBlockByNumber',
+        params: [hexBlockNumber, true],
+      }),
+    });
+
+    const data = await response.json();
+    if (!data.result) {
+      throw new Error('No block data found');
+    }
+    return data.result;
+  } catch (error) {
+    console.error('Error fetching block data:', error);
+    throw error;
+  }
+}
+
 export async function fetchLatestBlock(): Promise<Block> {
   try {
-    const response = await fetch('https://eth.rpc.hypersync.xyz', {
+    console.log("getNextBlock");
+
+    const response = await fetch('https://monad-testnet.rpc.hypersync.xyz ', {
       method: 'POST',
       headers: {
         'accept': 'application/json',
@@ -49,10 +82,70 @@ export async function fetchLatestBlock(): Promise<Block> {
     });
 
     const data = await response.json();
+    if (!data.result) {
+      throw new Error('No block data found');
+    }
+    
+    const latestBlockNumber = parseInt(data.result.number, 16);
+    
+    // Initialize currentBlockNumber if not set
+    if (currentBlockNumber === null) {
+      currentBlockNumber = latestBlockNumber;
+      isLatestBlock = true;
+    }
+    
     return data.result;
   } catch (error) {
     console.error('Error fetching block data:', error);
     throw error;
+  }
+}
+
+export async function getNextBlock(): Promise<Block | null> {
+  try {
+    // First check if we're already at the latest block
+    if (isLatestBlock) {
+      const latestBlock = await fetchLatestBlock();
+      const latestBlockNumber = parseInt(latestBlock.number, 16);
+      
+      if (currentBlockNumber && latestBlockNumber > currentBlockNumber) {
+        isLatestBlock = false;
+      } else {
+        // Even if we're at the latest block, return it
+        return latestBlock;
+      }
+    }
+
+    // Get the next block
+    if (currentBlockNumber !== null) {
+      const nextBlockNumber = currentBlockNumber + 1;
+      const nextBlock = await getBlockByNumber(nextBlockNumber);
+      
+      if (nextBlock) {
+        currentBlockNumber = nextBlockNumber;
+        return nextBlock;
+      }
+      
+      // If we couldn't get the next block, we're at the latest
+      isLatestBlock = true;
+      // Return the latest block instead of null
+      return await fetchLatestBlock();
+    } else {
+      // If currentBlockNumber is null, initialize with latest block
+      const latestBlock = await fetchLatestBlock();
+      currentBlockNumber = parseInt(latestBlock.number, 16);
+      isLatestBlock = true;
+      return latestBlock;
+    }
+  } catch (error) {
+    console.error('Error getting next block:', error);
+    // On error, try to get the latest block
+    try {
+      return await fetchLatestBlock();
+    } catch (e) {
+      console.error('Failed to get latest block after error:', e);
+      return null;
+    }
   }
 }
 
@@ -83,6 +176,38 @@ function calculateAverageValue(transactions: any[]): number {
   return total / transactions.length / 1e18; // Convert to ETH
 }
 
+// Common function signatures in hex
+const FUNCTION_SIGNATURES: { [key: string]: string } = {
+  '0x38ed1739': 'swapExactTokensForTokens',
+  '0x7ff36ab5': 'swapExactETHForTokens',
+  '0x18cbafe5': 'swapExactTokensForETH',
+  '0xfb3bdb41': 'swapETHForExactTokens',
+  '0x8803dbee': 'swapTokensForExactTokens',
+  '0xa9059cbb': 'transfer',
+  '0x23b872dd': 'transferFrom',
+  '0x095ea7b3': 'approve',
+  '0x42842e0e': 'safeTransferFrom',
+  '0xb88d4fde': 'safeTransferFrom',  // ERC721
+  '0xf242432a': 'safeTransferFrom',  // ERC1155
+  '0x2eb2c2d6': 'safeBatchTransferFrom',
+  '0xa22cb465': 'setApprovalForAll',
+  '0x45977d03': 'mint',
+  '0x6a627842': 'mint',
+  '0x40c10f19': 'mint',
+  '0x4e6ec247': 'stake',
+  '0xa694fc3a': 'stake',
+  '0xadc9772e': 'stake',
+  '0x00f714ce': 'bridge',
+  '0x0619e422': 'bridge',
+};
+
+// Helper function to get function signature from input data
+function getFunctionSignature(input: string): string | null {
+  if (!input || input.length < 10) return null;
+  return input.slice(0, 10).toLowerCase(); // First 4 bytes + '0x'
+}
+
+// Enhanced transaction categorization
 export function categorizeTransactions(transactions: any[]): Categories {
   const categories: Categories = {
     bridge: { count: 0, transactions: [], averageValue: 0 },
@@ -94,33 +219,48 @@ export function categorizeTransactions(transactions: any[]): Categories {
 
   transactions.forEach(tx => {
     const value = hexToNumber(tx.value);
-    const gasLimit = hexToNumber(tx.gas);
-    
-    // Simple categorization based on transaction properties
-    if (tx.to === '0x4267f317adee7c6478a5ee92985c2bd5d855e274') {
-      categories.nft.count++;
-      categories.nft.transactions.push(tx);
-    } else if (value > 0) {
-      categories.transfer.count++;
-      categories.transfer.transactions.push(tx);
-    } else if (gasLimit > 0x50000) {
-      categories.swap.count++;
-      categories.swap.transactions.push(tx);
-    } else if (!tx.to) {
-      categories.stake.count++;
-      categories.stake.transactions.push(tx);
+    const signature = getFunctionSignature(tx.input);
+    let category: keyof Categories = 'bridge'; // default category
+
+    if (signature) {
+      const functionName = FUNCTION_SIGNATURES[signature];
+      
+      if (functionName) {
+        if (functionName.includes('swap')) {
+          category = 'swap';
+        } else if (functionName.includes('transfer') || functionName.includes('approve')) {
+          category = 'transfer';
+        } else if (functionName.includes('mint') || functionName.includes('safeTransfer')) {
+          category = 'nft';
+        } else if (functionName.includes('stake')) {
+          category = 'stake';
+        } else if (functionName.includes('bridge')) {
+          category = 'bridge';
+        }
+      }
     } else {
-      categories.bridge.count++;
-      categories.bridge.transactions.push(tx);
+      // Fallback categorization if no function signature is found
+      if (value > 0) {
+        category = 'transfer';
+      } else if (!tx.to) {
+        category = 'stake';
+      }
     }
+
+    // Add function signature to transaction for display
+    const enhancedTx = {
+      ...tx,
+      functionName: signature ? FUNCTION_SIGNATURES[signature] || 'Unknown Function' : 'Simple Transfer'
+    };
+
+    categories[category].count++;
+    categories[category].transactions.push(enhancedTx);
   });
 
-  // Calculate average values for each category
-  categories.nft.averageValue = calculateAverageValue(categories.nft.transactions);
-  categories.transfer.averageValue = calculateAverageValue(categories.transfer.transactions);
-  categories.swap.averageValue = calculateAverageValue(categories.swap.transactions);
-  categories.stake.averageValue = calculateAverageValue(categories.stake.transactions);
-  categories.bridge.averageValue = calculateAverageValue(categories.bridge.transactions);
+  // Calculate average values
+  Object.values(categories).forEach(category => {
+    category.averageValue = calculateAverageValue(category.transactions);
+  });
 
   return categories;
 } 

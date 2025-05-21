@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { fetchLatestBlock, categorizeTransactions } from '@/services/monadService';
+import { fetchLatestBlock, categorizeTransactions, getNextBlock } from '@/services/monadService';
 
 interface Transaction {
   hash?: string;
@@ -36,12 +36,15 @@ export default function SpiderVisualization() {
   const [latestBlockHash, setLatestBlockHash] = useState<string>('');
 
   useEffect(() => {
+    let isSubscribed = true;
+
     const fetchData = async () => {
       try {
-        const block = await fetchLatestBlock();
-        if (block.hash !== latestBlockHash) {
-          setLatestBlockHash(block.hash);
-          const categories = categorizeTransactions(block.transactions);
+        const nextBlock = await getNextBlock();
+        
+        if (nextBlock && isSubscribed) {
+          setLatestBlockHash(nextBlock.hash);
+          const categories = categorizeTransactions(nextBlock.transactions);
           setTxCategories(categories);
         }
       } catch (error) {
@@ -49,10 +52,17 @@ export default function SpiderVisualization() {
       }
     };
 
+    // Initial fetch
     fetchData();
-    const interval = setInterval(fetchData, 2000);
-    return () => clearInterval(interval);
-  }, [latestBlockHash]);
+
+    // Set up interval to check for new blocks every 50ms
+    const interval = setInterval(fetchData, 50);
+
+    return () => {
+      isSubscribed = false;
+      clearInterval(interval);
+    };
+  }, []); // Remove latestBlockHash dependency
 
   const generateSpiderChart = () => {
     const centerX = 450;
