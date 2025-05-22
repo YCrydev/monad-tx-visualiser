@@ -1,16 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { categorizeTransactions, getNextBlock } from '@/services/monadService';
+import { categorizeTransactions, getNextBlock, Transaction } from '@/services/monadService';
 import Navbar from '@/components/Navbar';
-
-interface Transaction {
-  hash?: string;
-  from?: string;
-  to: string;
-  value: string;
-  gas: string;
-}
 
 interface CategoryData {
   count: number;

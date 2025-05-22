@@ -5,7 +5,7 @@ interface Point {
   x: number;
   y: number;
   label: string;
-  data?: any;
+  data?: Record<string, unknown>;
 }
 
 interface BlobProps {

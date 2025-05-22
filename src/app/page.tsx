@@ -1,15 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { fetchLatestBlock, categorizeTransactions, getNextBlock } from '@/services/monadService';
+import { fetchLatestBlock, categorizeTransactions, getNextBlock, Transaction } from '@/services/monadService';
 import Navbar from '@/components/Navbar';
 
-interface Transaction {
-  hash?: string;
-  from?: string;
-  to: string;
-  value: string;
-  gas: string;
+// Remove local Transaction interface and extend it for UI needs
+interface UITransaction extends Transaction {
   x?: number;
   y?: number;
   category?: string;
@@ -18,7 +14,7 @@ interface Transaction {
 
 interface CategoryData {
   count: number;
-  transactions: Transaction[];
+  transactions: UITransaction[];
   averageValue: number;
 }
 
@@ -42,7 +38,7 @@ export default function Home() {
   const [latestBlockHash, setLatestBlockHash] = useState<string>('');
   const [blockNumber, setBlockNumber] = useState<string>('');
   const [totalTransactions, setTotalTransactions] = useState<number>(0);
-  const [hoveredTx, setHoveredTx] = useState<Transaction | null>(null);
+  const [hoveredTx, setHoveredTx] = useState<UITransaction | null>(null);
   const [transitionData, setTransitionData] = useState<{
     categories: Categories;
     blockHash: string;
@@ -227,10 +223,10 @@ export default function Home() {
   };
 
   const positionTransactions = () => {
-    const positioned: Transaction[] = [];
+    const positioned: UITransaction[] = [];
     
     const addPositionedTransactions = (
-      transactions: Transaction[],
+      transactions: UITransaction[],
       quadrant: 'right' | 'bottom' | 'left' | 'top',
       category: string
     ) => {

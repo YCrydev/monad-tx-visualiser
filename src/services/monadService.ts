@@ -11,16 +11,27 @@
 //   // Add other fields as needed
 // }
 
+export interface Transaction {
+  hash?: string;
+  from?: string;
+  to?: string;
+  value: string;
+  gas: string;
+  input: string;
+  maxFeePerGas?: string;
+  maxPriorityFeePerGas?: string;
+}
+
 export interface Block {
   hash: string;
   number: string;
-  transactions: any[];
+  transactions: Transaction[];
   uncles: string[];
 }
 
 interface CategoryData {
   count: number;
-  transactions: any[];
+  transactions: Transaction[];
   averageValue: number;
 }
 
@@ -158,19 +169,13 @@ function hexToNumber(hex: string): number {
   }
 }
 
-// Helper function to format transaction details
-function formatValue(value: string): string {
-  const num = hexToNumber(value);
-  return (num / 1e18).toFixed(4) + ' ETH';
-}
-
 // Helper function to calculate average value
-function calculateAverageValue(transactions: any[]): number {
+function calculateAverageValue(transactions: Transaction[]): number {
   if (transactions.length === 0) return 0;
   const total = transactions.reduce((sum, tx) => {
     const value = hexToNumber(tx.value);
-    const maxFeePerGas = hexToNumber(tx.maxFeePerGas);
-    const maxPriorityFeePerGas = hexToNumber(tx.maxPriorityFeePerGas);
+    const maxFeePerGas = tx.maxFeePerGas ? hexToNumber(tx.maxFeePerGas) : 0;
+    const maxPriorityFeePerGas = tx.maxPriorityFeePerGas ? hexToNumber(tx.maxPriorityFeePerGas) : 0;
     return sum + value + maxFeePerGas + maxPriorityFeePerGas;
   }, 0);
   return total / transactions.length / 1e18; // Convert to ETH
@@ -208,7 +213,7 @@ function getFunctionSignature(input: string): string | null {
 }
 
 // Enhanced transaction categorization
-export function categorizeTransactions(transactions: any[]): Categories {
+export function categorizeTransactions(transactions: Transaction[]): Categories {
   const categories: Categories = {
     bridge: { count: 0, transactions: [], averageValue: 0 },
     nft: { count: 0, transactions: [], averageValue: 0 },

@@ -3,18 +3,11 @@
 import { useEffect, useState } from 'react';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import { Doughnut } from 'react-chartjs-2';
-import { categorizeTransactions, getNextBlock } from '@/services/monadService';
+import { TooltipItem } from 'chart.js';
+import { categorizeTransactions, getNextBlock, Transaction } from '@/services/monadService';
 import Navbar from '@/components/Navbar';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
-
-interface Transaction {
-  hash?: string;
-  from?: string;
-  to: string;
-  value: string;
-  gas: string;
-}
 
 interface CategoryData {
   count: number;
@@ -181,10 +174,10 @@ export default function CircleVisualization() {
       },
       tooltip: {
         callbacks: {
-          label: function(context: any) {
-            const label = context.label || '';
-            const value = context.raw || 0;
-            const total = context.dataset.data.reduce((a: number, b: number) => a + b, 0);
+          label: function(tooltipItem: TooltipItem<'doughnut'>) {
+            const label = tooltipItem.label || '';
+            const value = tooltipItem.raw as number || 0;
+            const total = tooltipItem.dataset.data.reduce((a: number, b: number) => a + b, 0);
             const percentage = ((value / total) * 100).toFixed(1);
             return `${label}: ${value} (${percentage}%)`;
           }
