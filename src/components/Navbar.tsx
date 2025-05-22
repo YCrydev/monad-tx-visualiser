@@ -11,24 +11,30 @@ export default function Navbar() {
   return (
     <nav className="fixed top-0 left-0 right-0 bg-black bg-opacity-90 p-4 z-50 border-b border-purple-900">
       <div className="flex justify-center space-x-6">
-        <a 
+        <Link 
           href="/" 
           className={`font-mono ${isActive('/')}`}
         >
           Main View
-        </a>
-        <a 
+        </Link>
+        <Link 
           href="/bubble" 
           className={`font-mono ${isActive('/bubble')}`}
         >
           Bubble View
-        </a>
-        <a 
+        </Link>
+        <Link 
           href="/circle" 
           className={`font-mono ${isActive('/circle')}`}
         >
           Circle View
-        </a>
+        </Link>
+        <Link 
+          href="/radar" 
+          className={`font-mono ${isActive('/radar')}`}
+        >
+          Radar View
+        </Link>
       </div>
     </nav>
   );
