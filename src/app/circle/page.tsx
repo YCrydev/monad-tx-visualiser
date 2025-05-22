@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import { Doughnut } from 'react-chartjs-2';
-import { fetchLatestBlock, categorizeTransactions, getNextBlock } from '@/services/monadService';
+import { categorizeTransactions, getNextBlock } from '@/services/monadService';
 import Navbar from '@/components/Navbar';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
@@ -97,7 +97,7 @@ export default function CircleVisualization() {
             updateStateWithTransition(newCategories, nextBlock.hash, newBlockNumber, newTotal);
           }
         }
-      } catch (error) {
+      } catch (error: unknown) {
         console.error('Error fetching data:', error);
       }
     };

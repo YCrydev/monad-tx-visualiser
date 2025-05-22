@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { fetchLatestBlock, categorizeTransactions, getNextBlock } from '@/services/monadService';
+import { categorizeTransactions, getNextBlock } from '@/services/monadService';
 import Navbar from '@/components/Navbar';
 
 interface Transaction {
