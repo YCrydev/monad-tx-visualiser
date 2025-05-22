@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useState } from 'react';
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -13,28 +14,35 @@ export default function Navbar() {
       <div className="flex justify-center space-x-6">
         <Link 
           href="/" 
-          className={`font-mono ${isActive('/')}`}
+          className={`font-mono transition-opacity duration-200 ${isActive('/')}`}
         >
           Main View
         </Link>
         <Link 
           href="/bubble" 
-          className={`font-mono ${isActive('/bubble')}`}
+          className={`font-mono transition-opacity duration-200 ${isActive('/bubble')}`}
         >
           Bubble View
         </Link>
         <Link 
           href="/circle" 
-          className={`font-mono ${isActive('/circle')}`}
+          className={`font-mono transition-opacity duration-200 ${isActive('/circle')}`}
         >
           Circle View
         </Link>
         <Link 
           href="/radar" 
-          className={`font-mono ${isActive('/radar')}`}
+          className={`font-mono transition-opacity duration-200 ${isActive('/radar')}`}
         >
           Radar View
         </Link>
+        <Link 
+          href="/polar" 
+          className={`font-mono transition-opacity duration-200 ${isActive('/polar')}`}
+        >
+          Polar View
+        </Link>
+        
       </div>
     </nav>
   );

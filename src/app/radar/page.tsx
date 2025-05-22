@@ -153,6 +153,22 @@ export default function RadarView() {
     ],
   };
 
+  // Calculate dynamic min and max for the r-axis
+  const allDataValues = [
+    ...(chartData.datasets[0]?.data || []),
+    ...(chartData.datasets[1]?.data || [])
+  ].filter(v => typeof v === 'number' && isFinite(v));
+
+  let currentMaxData = 0;
+  if (allDataValues.length > 0) {
+    currentMaxData = Math.max(0, ...allDataValues);
+  }
+
+  const R_AXIS_MINIMUM = 0.05; 
+  // Ensure suggestedMax provides a reasonable range above our R_AXIS_MINIMUM
+  // and scales with data. If currentMaxData is 0, max will be R_AXIS_MINIMUM * 5 * 1.2.
+  const calculatedSuggestedMax = Math.max(R_AXIS_MINIMUM * 5, currentMaxData) * 1.2;
+
   const chartOptions = {
     scales: {
       r: {
@@ -166,11 +182,15 @@ export default function RadarView() {
           color: '#FFFFFF',
           font: {
             family: 'monospace',
+            size: 10,
           },
         },
+        min: R_AXIS_MINIMUM, // Force the scale to start above 0
         ticks: {
           color: '#FFFFFF',
           backdropColor: 'transparent',
+          // suggestedMin: 0, // Removed: min property on axis (r) is used instead
+          suggestedMax: calculatedSuggestedMax, // Use the new calculated suggestedMax
         },
       },
     },
@@ -185,6 +205,14 @@ export default function RadarView() {
       },
     },
     maintainAspectRatio: false,
+    layout: {
+      padding: {
+        top: 10,
+        bottom: 10,
+        left: 10,
+        right: 10,
+      }
+    }
   };
 
   return (
