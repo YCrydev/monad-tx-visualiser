@@ -119,140 +119,46 @@ export default function BubbleVisualization() {
 
   // Animate bubbles
   useEffect(() => {
-    const checkCollision = (pos1: BubblePosition, size1: number, pos2: BubblePosition, size2: number) => {
-      const dx = pos1.x - pos2.x;
-      const dy = pos1.y - pos2.y;
-      const distance = Math.sqrt(dx * dx + dy * dy);
-      const minDistance = (size1 + size2) + 20; // Added 20px buffer
-      return distance < minDistance;
-    };
-
-    const resolveCollision = (
-      pos1: BubblePosition,
-      pos2: BubblePosition,
-      size1: number,
-      size2: number
-    ): [BubblePosition, BubblePosition] => {
-      const dx = pos2.x - pos1.x;
-      const dy = pos2.y - pos1.y;
-      const distance = Math.sqrt(dx * dx + dy * dy);
-      const minDistance = (size1 + size2) + 20;
-
-      if (distance < minDistance) {
-        // Calculate collision normal
-        const nx = dx / distance;
-        const ny = dy / distance;
-
-        // Calculate relative velocity
-        const dvx = pos2.vx - pos1.vx;
-        const dvy = pos2.vy - pos1.vy;
-
-        // Calculate impulse
-        const impulse = 2.0; // Increased bounce force
-        const impactSpeed = dvx * nx + dvy * ny;
-
-        // Calculate new velocities with elasticity
-        const newVx1 = pos1.vx + (impulse * nx * impactSpeed);
-        const newVy1 = pos1.vy + (impulse * ny * impactSpeed);
-        const newVx2 = pos2.vx - (impulse * nx * impactSpeed);
-        const newVy2 = pos2.vy - (impulse * ny * impactSpeed);
-
-        // Separate the bubbles to prevent sticking
-        const overlap = minDistance - distance;
-        const separationX = (overlap * nx) / 2;
-        const separationY = (overlap * ny) / 2;
-
-        return [
-          { 
-            x: pos1.x - separationX,
-            y: pos1.y - separationY,
-            vx: newVx1,
-            vy: newVy1
-          },
-          {
-            x: pos2.x + separationX,
-            y: pos2.y + separationY,
-            vx: newVx2,
-            vy: newVy2
-          }
-        ];
-      }
-
-      return [pos1, pos2];
-    };
-
     const animate = () => {
       setPositions(prev => {
         const updated = { ...prev };
-        const categories = Object.keys(updated);
-        const maxCount = Math.max(...Object.values(txCategories).map(cat => cat.count));
-
-        // First update positions
-        categories.forEach(key => {
-          const pos = updated[key];
+        Object.entries(updated).forEach(([key, pos]) => {
           let newX = pos.x + pos.vx;
           let newY = pos.y + pos.vy;
           let newVx = pos.vx;
           let newVy = pos.vy;
 
-          // Bounce off walls with more energy
+          // Bounce off walls with some randomness
           if (newX < 100 || newX > 800) {
-            newVx = -pos.vx * 1.2; // Increased bounce force
+            newVx = -pos.vx * (0.8 + Math.random() * 0.4);
             newX = newX < 100 ? 100 : 800;
           }
           if (newY < 100 || newY > 500) {
-            newVy = -pos.vy * 1.2; // Increased bounce force
+            newVy = -pos.vy * (0.8 + Math.random() * 0.4);
             newY = newY < 100 ? 100 : 500;
           }
 
-          // Add more dynamic random movement
-          newVx += (Math.random() - 0.5) * 0.1; // Increased random movement
-          newVy += (Math.random() - 0.5) * 0.1;
+          // Add slight random movement
+          newVx += (Math.random() - 0.5) * 0.02;
+          newVy += (Math.random() - 0.5) * 0.02;
 
-          // Increased max speed
-          const maxSpeed = 3;
+          // Limit velocity
+          const maxSpeed = 2;
           const speed = Math.sqrt(newVx * newVx + newVy * newVy);
           if (speed > maxSpeed) {
             newVx = (newVx / speed) * maxSpeed;
             newVy = (newVy / speed) * maxSpeed;
           }
 
-          // Ensure minimum speed to keep things moving
-          const minSpeed = 0.5;
-          if (speed < minSpeed) {
-            const angle = Math.random() * Math.PI * 2;
-            newVx = Math.cos(angle) * minSpeed;
-            newVy = Math.sin(angle) * minSpeed;
-          }
-
           updated[key] = { x: newX, y: newY, vx: newVx, vy: newVy };
         });
-
-        // Then check and resolve collisions
-        for (let i = 0; i < categories.length; i++) {
-          for (let j = i + 1; j < categories.length; j++) {
-            const cat1 = categories[i];
-            const cat2 = categories[j];
-            const pos1 = updated[cat1];
-            const pos2 = updated[cat2];
-            const size1 = calculateSize(txCategories[cat1 as keyof Categories].count);
-            const size2 = calculateSize(txCategories[cat2 as keyof Categories].count);
-
-            if (checkCollision(pos1, size1, pos2, size2)) {
-              const [newPos1, newPos2] = resolveCollision(pos1, pos2, size1, size2);
-              updated[cat1] = newPos1;
-              updated[cat2] = newPos2;
-            }
-          }
-        }
-
         return updated;
       });
     };
 
     const animationFrame = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(animationFrame);
-  }, [txCategories]);
+  }, []);
 
   // Calculate bubble sizes
   const maxCount = Math.max(...Object.values(txCategories).map(cat => cat.count));
