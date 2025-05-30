@@ -10,6 +10,7 @@ import {
   Tooltip,
   Legend,
   ArcElement, // Added for PolarArea
+  TooltipItem,
 } from 'chart.js';
 import { PolarArea } from 'react-chartjs-2'; // Changed from Radar
 import { fetchLatestBlock, categorizeTransactions, getNextBlock, Transaction } from '@/services/monadService';
@@ -199,7 +200,7 @@ export default function PolarAreaView() { // Changed from RadarView
       },
       tooltip: {
         callbacks: {
-          label: function(context: any) {
+          label: function(context: TooltipItem<'polarArea'>) {
             let label = context.dataset.label || '';
             if (label) {
               label += ': ';

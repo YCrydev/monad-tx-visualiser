@@ -144,7 +144,7 @@ export default function MonadVisualization() {
 
   // Calculate angles for each section based on percentages
   const calculateAngles = () => {
-    let currentAngle = -90; // Start from top (-90 degrees)
+    const currentAngle = -90; // Start from top (-90 degrees)
     
     const transferAngle = (percentages.transfer / 100) * 360;
     const nftAngle = (percentages.nft / 100) * 360;
@@ -175,40 +175,6 @@ export default function MonadVisualization() {
   };
 
   const largestSection = getLargestSection();
-
-  // Create gradient stops based on transaction percentages
-  const createGradientStops = () => {
-    let currentStop = 0;
-    const stops = [];
-    
-    if (percentages.transfer > 0) {
-      stops.push(`#9333ea ${currentStop}%`);
-      currentStop += percentages.transfer;
-      stops.push(`#9333ea ${currentStop}%`);
-    }
-    
-    if (percentages.nft > 0) {
-      stops.push(`#3b82f6 ${currentStop}%`);
-      currentStop += percentages.nft;
-      stops.push(`#3b82f6 ${currentStop}%`);
-    }
-    
-    if (percentages.swap > 0) {
-      stops.push(`#ec4899 ${currentStop}%`);
-      currentStop += percentages.swap;
-      stops.push(`#ec4899 ${currentStop}%`);
-    }
-    
-    if (percentages.bridge > 0) {
-      stops.push(`#10b981 ${currentStop}%`);
-      currentStop += percentages.bridge;
-      stops.push(`#10b981 ${currentStop}%`);
-    }
-    
-    return stops.join(', ');
-  };
-
-  const gradientStops = createGradientStops();
 
   return (
     <main className="min-h-screen p-12 bg-black overflow-hidden flex">
