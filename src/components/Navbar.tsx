@@ -31,6 +31,12 @@ export default function Navbar() {
           Circle View
         </Link>
         <Link 
+          href="/monad" 
+          className={`font-mono transition-opacity duration-200 ${isActive('/monad')}`}
+        >
+          Monad View
+        </Link>
+        <Link 
           href="/radar" 
           className={`font-mono transition-opacity duration-200 ${isActive('/radar')}`}
         >
