@@ -185,57 +185,57 @@ export default function MonadVisualization() {
         <h3 className="text-xl font-bold mb-4">Transaction Categories</h3>
         
         {/* Transfer */}
-        <div className="flex flex-col p-4 bg-gray-900 rounded-lg border border-purple-600/30">
+        <div className="flex flex-col p-4 bg-gray-900 rounded-lg border border-[#836EF9]/30">
           <div className="flex justify-between mb-2">
-            <span className="font-mono text-purple-400">Transfer</span>
+            <span className="font-mono" style={{color: '#836EF9'}}>Transfer</span>
             <span className="font-mono transition-all duration-300">{displayData.categories.transfer.count}</span>
           </div>
-          <div className="text-xs text-purple-300 font-mono">
+          <div className="text-xs font-mono" style={{color: '#836EF9'}}>
             Avg: {displayData.categories.transfer.averageValue.toFixed(4)} Monad
           </div>
-          <div className="text-xs text-purple-300 font-mono">
+          <div className="text-xs font-mono" style={{color: '#836EF9'}}>
             {percentages.transfer.toFixed(1)}% of total
           </div>
         </div>
 
         {/* NFT */}
-        <div className="flex flex-col p-4 bg-gray-900 rounded-lg border border-blue-600/30">
+        <div className="flex flex-col p-4 bg-gray-900 rounded-lg border border-[#200052]/50">
           <div className="flex justify-between mb-2">
-            <span className="font-mono text-blue-400">NFT</span>
+            <span className="font-mono" style={{color: '#836EF9'}}>NFT</span>
             <span className="font-mono">{displayData.categories.nft.count}</span>
           </div>
-          <div className="text-xs text-blue-300 font-mono">
+          <div className="text-xs font-mono" style={{color: '#836EF9'}}>
             Avg: {displayData.categories.nft.averageValue.toFixed(4)} Monad
           </div>
-          <div className="text-xs text-blue-300 font-mono">
+          <div className="text-xs font-mono" style={{color: '#836EF9'}}>
             {percentages.nft.toFixed(1)}% of total
           </div>
         </div>
 
         {/* Swap */}
-        <div className="flex flex-col p-4 bg-gray-900 rounded-lg border border-pink-600/30">
+        <div className="flex flex-col p-4 bg-gray-900 rounded-lg border border-[#9F6EF9]/30">
           <div className="flex justify-between mb-2">
-            <span className="font-mono text-pink-400">Swap</span>
+            <span className="font-mono" style={{color: '#9F6EF9'}}>Swap</span>
             <span className="font-mono">{displayData.categories.swap.count}</span>
           </div>
-          <div className="text-xs text-pink-300 font-mono">
+          <div className="text-xs font-mono" style={{color: '#9F6EF9'}}>
             Avg: {displayData.categories.swap.averageValue.toFixed(4)} Monad
           </div>
-          <div className="text-xs text-pink-300 font-mono">
+          <div className="text-xs font-mono" style={{color: '#9F6EF9'}}>
             {percentages.swap.toFixed(1)}% of total
           </div>
         </div>
 
         {/* Others */}
-        <div className="flex flex-col p-4 bg-gray-900 rounded-lg border border-green-600/30">
+        <div className="flex flex-col p-4 bg-gray-900 rounded-lg border border-[#300063]/50">
           <div className="flex justify-between mb-2">
-            <span className="font-mono text-green-400">Others</span>
+            <span className="font-mono" style={{color: '#836EF9'}}>Others</span>
             <span className="font-mono">{displayData.categories.bridge.count}</span>
           </div>
-          <div className="text-xs text-green-300 font-mono">
+          <div className="text-xs font-mono" style={{color: '#836EF9'}}>
             Avg: {displayData.categories.bridge.averageValue.toFixed(4)} Monad
           </div>
-          <div className="text-xs text-green-300 font-mono">
+          <div className="text-xs font-mono" style={{color: '#836EF9'}}>
             {percentages.bridge.toFixed(1)}% of total
           </div>
         </div>
@@ -305,7 +305,7 @@ export default function MonadVisualization() {
             {percentages.transfer > 0 && (
               <path 
                 d={createArcPath(16, 16, 16, angles.transfer.start, angles.transfer.end)}
-                fill="#9333ea"
+                fill="#836EF9"
                 mask="url(#monadMask)"
                 filter="url(#glow)"
                 className={`drop-shadow-2xl ${largestSection === 'transfer' ? 'animate-fade-in' : 'animate-pop-in'}`}
@@ -317,7 +317,7 @@ export default function MonadVisualization() {
             {percentages.nft > 0 && (
               <path 
                 d={createArcPath(16, 16, 16, angles.nft.start, angles.nft.end)}
-                fill="#3b82f6"
+                fill="#200052"
                 mask="url(#monadMask)"
                 filter="url(#glow)"
                 className={`drop-shadow-2xl ${largestSection === 'nft' ? 'animate-fade-in' : 'animate-pop-in'}`}
@@ -329,7 +329,7 @@ export default function MonadVisualization() {
             {percentages.swap > 0 && (
               <path 
                 d={createArcPath(16, 16, 16, angles.swap.start, angles.swap.end)}
-                fill="#ec4899"
+                fill="#9F6EF9"
                 mask="url(#monadMask)"
                 filter="url(#glow)"
                 className={`drop-shadow-2xl ${largestSection === 'swap' ? 'animate-fade-in' : 'animate-pop-in'}`}
@@ -341,7 +341,7 @@ export default function MonadVisualization() {
             {percentages.bridge > 0 && (
               <path 
                 d={createArcPath(16, 16, 16, angles.bridge.start, angles.bridge.end)}
-                fill="#10b981"
+                fill="#300063"
                 mask="url(#monadMask)"
                 filter="url(#glow)"
                 className={`drop-shadow-2xl ${largestSection === 'bridge' ? 'animate-fade-in' : 'animate-pop-in'}`}
@@ -363,19 +363,19 @@ export default function MonadVisualization() {
         {/* Legend */}
         <div className="mt-8 flex gap-6 text-white">
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 bg-purple-600 rounded"></div>
+            <div className="w-4 h-4 rounded" style={{backgroundColor: '#836EF9'}}></div>
             <span className="font-mono text-sm">Transfer ({percentages.transfer.toFixed(1)}%)</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 bg-blue-600 rounded"></div>
+            <div className="w-4 h-4 rounded" style={{backgroundColor: '#200052'}}></div>
             <span className="font-mono text-sm">NFT ({percentages.nft.toFixed(1)}%)</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 bg-pink-600 rounded"></div>
+            <div className="w-4 h-4 rounded" style={{backgroundColor: '#9F6EF9'}}></div>
             <span className="font-mono text-sm">Swap ({percentages.swap.toFixed(1)}%)</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 bg-green-600 rounded"></div>
+            <div className="w-4 h-4 rounded" style={{backgroundColor: '#300063'}}></div>
             <span className="font-mono text-sm">Others ({percentages.bridge.toFixed(1)}%)</span>
           </div>
         </div>
