@@ -412,7 +412,7 @@ export default function MonadVisualization() {
             <svg 
               width="120" 
               height="120" 
-              className="md:w-[180px] md:h-[180px] animate-rotate-counter-slow"
+              className="md:w-[180px] md:h-[180px] animate-rotate-counter-pulsate"
               viewBox="-1 -1 34 34"
             >
               <defs>

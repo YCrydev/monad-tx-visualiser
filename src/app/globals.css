@@ -67,6 +67,52 @@ body {
   }
 }
 
+@keyframes pulsate {
+  0%, 100% {
+    transform: scale(0.87);
+  }
+  50% {
+    transform: scale(1);
+  }
+}
+
+@keyframes rotate-counterclockwise-pulsate {
+  /* Each rotation cycle has 5 pulse cycles (every 20% = 3 seconds) */
+  0% {
+    transform: rotate(0deg) scale(0.87);
+  }
+  10% {
+    transform: rotate(-36deg) scale(1);
+  }
+  20% {
+    transform: rotate(-72deg) scale(0.87);
+  }
+  30% {
+    transform: rotate(-108deg) scale(1);
+  }
+  40% {
+    transform: rotate(-144deg) scale(0.87);
+  }
+  50% {
+    transform: rotate(-180deg) scale(1);
+  }
+  60% {
+    transform: rotate(-216deg) scale(0.87);
+  }
+  70% {
+    transform: rotate(-252deg) scale(1);
+  }
+  80% {
+    transform: rotate(-288deg) scale(0.87);
+  }
+  90% {
+    transform: rotate(-324deg) scale(1);
+  }
+  100% {
+    transform: rotate(-360deg) scale(0.87);
+  }
+}
+
 .animate-pop-in {
   animation: pop-in 0.3s ease-out;
   transform-origin: center;
@@ -82,4 +128,14 @@ body {
 
 .animate-rotate-counter-slow {
   animation: rotate-counterclockwise 15s linear infinite;
+}
+
+.animate-pulsate {
+  animation: pulsate 3s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.animate-rotate-counter-pulsate {
+  animation: rotate-counterclockwise-pulsate 15s linear infinite;
+  transform-origin: center;
 }
