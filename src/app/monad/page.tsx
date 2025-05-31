@@ -177,74 +177,121 @@ export default function MonadVisualization() {
   const largestSection = getLargestSection();
 
   return (
-    <main className="min-h-screen p-12 bg-black overflow-hidden flex">
+    <main className="min-h-screen p-4 md:p-12 bg-black overflow-hidden flex flex-col lg:flex-row">
       <Navbar />
 
       {/* Stats Section */}
-      <div className="w-80 flex flex-col gap-6 mr-8 text-white mt-16">
-        <h3 className="text-xl font-bold mb-4">Transaction Categories</h3>
+      <div className="w-full lg:w-80 flex flex-col gap-4 md:gap-6 lg:mr-8 text-white mt-16 mb-8 lg:mb-0">
+        <h3 className="text-lg md:text-xl font-bold mb-2 md:mb-4">Transaction Categories</h3>
         
-        {/* Transfer */}
-        <div className="flex flex-col p-4 bg-gray-900 rounded-lg border border-[#28f1ff]/30">
-          <div className="flex justify-between mb-2">
-            <span className="font-mono" style={{color: '#28f1ff'}}>Transfer</span>
-            <span className="font-mono transition-all duration-300">{displayData.categories.transfer.count}</span>
+        {/* Progress Bars */}
+        <div className="space-y-4 md:space-y-6">
+          {/* Transfer Progress Bar */}
+          <div className="flex flex-col">
+            <div className="flex justify-between mb-2">
+              <span className="font-mono text-sm md:text-base" style={{color: '#28f1ff'}}>Transfer</span>
+              <span className="font-mono text-sm md:text-base">{displayData.categories.transfer.count}</span>
+            </div>
+            <div className="h-3 md:h-4 bg-gray-800 rounded-full overflow-hidden">
+              <div 
+                className="h-full rounded-full transition-all duration-500"
+                style={{ 
+                  width: `${percentages.transfer}%`,
+                  backgroundColor: '#28f1ff'
+                }}
+              />
+            </div>
+            <div className="flex justify-between mt-1">
+              <div className="text-xs font-mono" style={{color: '#28f1ff'}}>
+                Avg: {displayData.categories.transfer.averageValue.toFixed(4)} Monad
+              </div>
+              <div className="text-xs font-mono" style={{color: '#28f1ff'}}>
+                {percentages.transfer.toFixed(1)}%
+              </div>
+            </div>
           </div>
-          <div className="text-xs font-mono" style={{color: '#28f1ff'}}>
-            Avg: {displayData.categories.transfer.averageValue.toFixed(4)} Monad
-          </div>
-          <div className="text-xs font-mono" style={{color: '#28f1ff'}}>
-            {percentages.transfer.toFixed(1)}% of total
-          </div>
-        </div>
 
-        {/* NFT */}
-        <div className="flex flex-col p-4 bg-gray-900 rounded-lg border border-[#f92962]/30">
-          <div className="flex justify-between mb-2">
-            <span className="font-mono" style={{color: '#f92962'}}>NFT</span>
-            <span className="font-mono">{displayData.categories.nft.count}</span>
+          {/* NFT Progress Bar */}
+          <div className="flex flex-col">
+            <div className="flex justify-between mb-2">
+              <span className="font-mono text-sm md:text-base" style={{color: '#f92962'}}>NFT</span>
+              <span className="font-mono text-sm md:text-base">{displayData.categories.nft.count}</span>
+            </div>
+            <div className="h-3 md:h-4 bg-gray-800 rounded-full overflow-hidden">
+              <div 
+                className="h-full rounded-full transition-all duration-500"
+                style={{ 
+                  width: `${percentages.nft}%`,
+                  backgroundColor: '#f92962'
+                }}
+              />
+            </div>
+            <div className="flex justify-between mt-1">
+              <div className="text-xs font-mono" style={{color: '#f92962'}}>
+                Avg: {displayData.categories.nft.averageValue.toFixed(4)} Monad
+              </div>
+              <div className="text-xs font-mono" style={{color: '#f92962'}}>
+                {percentages.nft.toFixed(1)}%
+              </div>
+            </div>
           </div>
-          <div className="text-xs font-mono" style={{color: '#f92962'}}>
-            Avg: {displayData.categories.nft.averageValue.toFixed(4)} Monad
-          </div>
-          <div className="text-xs font-mono" style={{color: '#f92962'}}>
-            {percentages.nft.toFixed(1)}% of total
-          </div>
-        </div>
 
-        {/* Swap */}
-        <div className="flex flex-col p-4 bg-gray-900 rounded-lg border border-[#db2bff]/30">
-          <div className="flex justify-between mb-2">
-            <span className="font-mono" style={{color: '#db2bff'}}>Swap</span>
-            <span className="font-mono">{displayData.categories.swap.count}</span>
+          {/* Swap Progress Bar */}
+          <div className="flex flex-col">
+            <div className="flex justify-between mb-2">
+              <span className="font-mono text-sm md:text-base" style={{color: '#db2bff'}}>Swap</span>
+              <span className="font-mono text-sm md:text-base">{displayData.categories.swap.count}</span>
+            </div>
+            <div className="h-3 md:h-4 bg-gray-800 rounded-full overflow-hidden">
+              <div 
+                className="h-full rounded-full transition-all duration-500"
+                style={{ 
+                  width: `${percentages.swap}%`,
+                  backgroundColor: '#db2bff'
+                }}
+              />
+            </div>
+            <div className="flex justify-between mt-1">
+              <div className="text-xs font-mono" style={{color: '#db2bff'}}>
+                Avg: {displayData.categories.swap.averageValue.toFixed(4)} Monad
+              </div>
+              <div className="text-xs font-mono" style={{color: '#db2bff'}}>
+                {percentages.swap.toFixed(1)}%
+              </div>
+            </div>
           </div>
-          <div className="text-xs font-mono" style={{color: '#db2bff'}}>
-            Avg: {displayData.categories.swap.averageValue.toFixed(4)} Monad
-          </div>
-          <div className="text-xs font-mono" style={{color: '#db2bff'}}>
-            {percentages.swap.toFixed(1)}% of total
-          </div>
-        </div>
 
-        {/* Others */}
-        <div className="flex flex-col p-4 bg-gray-900 rounded-lg border border-[#7e39d1]/30">
-          <div className="flex justify-between mb-2">
-            <span className="font-mono" style={{color: '#7e39d1'}}>Others</span>
-            <span className="font-mono">{displayData.categories.bridge.count}</span>
-          </div>
-          <div className="text-xs font-mono" style={{color: '#7e39d1'}}>
-            Avg: {displayData.categories.bridge.averageValue.toFixed(4)} Monad
-          </div>
-          <div className="text-xs font-mono" style={{color: '#7e39d1'}}>
-            {percentages.bridge.toFixed(1)}% of total
+          {/* Others Progress Bar */}
+          <div className="flex flex-col">
+            <div className="flex justify-between mb-2">
+              <span className="font-mono text-sm md:text-base" style={{color: '#7e39d1'}}>Others</span>
+              <span className="font-mono text-sm md:text-base">{displayData.categories.bridge.count}</span>
+            </div>
+            <div className="h-3 md:h-4 bg-gray-800 rounded-full overflow-hidden">
+              <div 
+                className="h-full rounded-full transition-all duration-500"
+                style={{ 
+                  width: `${percentages.bridge}%`,
+                  backgroundColor: '#7e39d1'
+                }}
+              />
+            </div>
+            <div className="flex justify-between mt-1">
+              <div className="text-xs font-mono" style={{color: '#7e39d1'}}>
+                Avg: {displayData.categories.bridge.averageValue.toFixed(4)} Monad
+              </div>
+              <div className="text-xs font-mono" style={{color: '#7e39d1'}}>
+                {percentages.bridge.toFixed(1)}%
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Total */}
-        <div className="mt-4 pt-4 border-t border-gray-700">
-          <div className="flex justify-between">
-            <span className="font-mono">Total Transactions</span>
-            <span className="font-mono font-bold">{displayData.total}</span>
+        <div className="mt-6 pt-4 border-t border-gray-700">
+          <div className="flex flex-col sm:flex-row sm:justify-between">
+            <span className="font-mono text-sm md:text-base">Total Transactions</span>
+            <span className="font-mono text-sm md:text-base font-bold">{displayData.total}</span>
           </div>
           <div className="text-xs text-gray-400 mt-1 font-mono">
             Overall Avg: {(
@@ -260,15 +307,15 @@ export default function MonadVisualization() {
 
       {/* Main Monad Visualization */}
       <div className="flex-1 flex flex-col items-center">
-        <h1 className="text-4xl font-bold mb-16 text-center text-white mt-16">
+        <h1 className="text-2xl md:text-4xl font-bold mb-8 md:mb-16 text-center text-white mt-8 md:mt-16">
           Monad Transaction Visualization
         </h1>
         
-        <div className="text-center text-white mb-8 space-y-2">
-          <div className="font-mono transition-all duration-300">
+        <div className="text-center text-white mb-6 md:mb-8 space-y-2">
+          <div className="font-mono text-xs md:text-base transition-all duration-300 break-all">
             Latest Block: {displayData.blockHash || 'Loading...'}
           </div>
-          <div className="font-mono text-purple-400 transition-all duration-300">
+          <div className="font-mono text-xs md:text-base text-purple-400 transition-all duration-300">
             Block Number: {displayData.blockNumber || 'Loading...'}
           </div>
         </div>
@@ -276,8 +323,9 @@ export default function MonadVisualization() {
         {/* Monad Logo with Transaction Data Visualization */}
         <div className="relative">
           <svg 
-            width="450" 
-            height="450" 
+            width="300" 
+            height="300" 
+            className="md:w-[450px] md:h-[450px] animate-rotate-slow"
             viewBox="-2 -2 36 36"
           >
             <defs>
@@ -358,25 +406,53 @@ export default function MonadVisualization() {
               className="drop-shadow-lg"
             />
           </svg>
+
+          {/* Inner white Monad logo rotating in opposite direction */}
+          <div className="absolute inset-0 flex items-center justify-center">
+            <svg 
+              width="120" 
+              height="120" 
+              className="md:w-[180px] md:h-[180px] animate-rotate-counter-slow"
+              viewBox="-1 -1 34 34"
+            >
+              <defs>
+                <filter id="innerGlow">
+                  <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+                  <feMerge> 
+                    <feMergeNode in="coloredBlur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+              
+              <path 
+                d="M15.9999 0C11.3795 0 0 11.3792 0 15.9999C0 20.6206 11.3795 32 15.9999 32C20.6203 32 32 20.6204 32 15.9999C32 11.3794 20.6205 0 15.9999 0ZM13.5066 25.1492C11.5582 24.6183 6.31981 15.455 6.85083 13.5066C7.38185 11.5581 16.545 6.31979 18.4933 6.8508C20.4418 7.38173 25.6802 16.5449 25.1492 18.4934C24.6182 20.4418 15.455 25.6802 13.5066 25.1492Z" 
+                fill="white"
+                filter="url(#innerGlow)"
+                className="drop-shadow-xl"
+                opacity={0.9}
+              />
+            </svg>
+          </div>
         </div>
 
         {/* Legend */}
-        <div className="mt-8 flex gap-6 text-white">
+        <div className="mt-6 md:mt-8 flex flex-wrap gap-3 md:gap-6 text-white justify-center">
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 rounded" style={{backgroundColor: '#28f1ff'}}></div>
-            <span className="font-mono text-sm">Transfer ({percentages.transfer.toFixed(1)}%)</span>
+            <div className="w-3 h-3 md:w-4 md:h-4 rounded" style={{backgroundColor: '#28f1ff'}}></div>
+            <span className="font-mono text-xs md:text-sm">Transfer ({percentages.transfer.toFixed(1)}%)</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 rounded" style={{backgroundColor: '#f92962'}}></div>
-            <span className="font-mono text-sm">NFT ({percentages.nft.toFixed(1)}%)</span>
+            <div className="w-3 h-3 md:w-4 md:h-4 rounded" style={{backgroundColor: '#f92962'}}></div>
+            <span className="font-mono text-xs md:text-sm">NFT ({percentages.nft.toFixed(1)}%)</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 rounded" style={{backgroundColor: '#db2bff'}}></div>
-            <span className="font-mono text-sm">Swap ({percentages.swap.toFixed(1)}%)</span>
+            <div className="w-3 h-3 md:w-4 md:h-4 rounded" style={{backgroundColor: '#db2bff'}}></div>
+            <span className="font-mono text-xs md:text-sm">Swap ({percentages.swap.toFixed(1)}%)</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 rounded" style={{backgroundColor: '#7e39d1'}}></div>
-            <span className="font-mono text-sm">Others ({percentages.bridge.toFixed(1)}%)</span>
+            <div className="w-3 h-3 md:w-4 md:h-4 rounded" style={{backgroundColor: '#7e39d1'}}></div>
+            <span className="font-mono text-xs md:text-sm">Others ({percentages.bridge.toFixed(1)}%)</span>
           </div>
         </div>
       </div>

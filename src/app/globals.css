@@ -49,6 +49,24 @@ body {
   }
 }
 
+@keyframes rotate-clockwise {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rotate-counterclockwise {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(-360deg);
+  }
+}
+
 .animate-pop-in {
   animation: pop-in 0.3s ease-out;
   transform-origin: center;
@@ -56,4 +74,12 @@ body {
 
 .animate-fade-in {
   animation: fade-in 0.2s ease-in;
+}
+
+.animate-rotate-slow {
+  animation: rotate-clockwise 20s linear infinite;
+}
+
+.animate-rotate-counter-slow {
+  animation: rotate-counterclockwise 15s linear infinite;
 }
