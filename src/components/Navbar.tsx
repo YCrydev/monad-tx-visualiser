@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -11,24 +13,6 @@ export default function Navbar() {
   return (
     <nav className="fixed top-0 left-0 right-0 bg-black bg-opacity-90 p-4 z-50 border-b border-purple-900">
       <div className="flex justify-center space-x-6">
-        <Link 
-          href="/" 
-          className={`font-mono transition-opacity duration-200 ${isActive('/')}`}
-        >
-          Main View
-        </Link>
-        <Link 
-          href="/bubble" 
-          className={`font-mono transition-opacity duration-200 ${isActive('/bubble')}`}
-        >
-          Bubble View
-        </Link>
-        <Link 
-          href="/circle" 
-          className={`font-mono transition-opacity duration-200 ${isActive('/circle')}`}
-        >
-          Circle View
-        </Link>
         <Link 
           href="/monad" 
           className={`font-mono transition-opacity duration-200 ${isActive('/monad')}`}
@@ -46,6 +30,30 @@ export default function Navbar() {
           className={`font-mono transition-opacity duration-200 ${isActive('/polar')}`}
         >
           Polar View
+        </Link>
+        <Link 
+          href="/tetris" 
+          className={`font-mono transition-opacity duration-200 ${isActive('/tetris')}`}
+        >
+          Tx Tetris
+        </Link>
+        <Link 
+          href="/tower-defense" 
+          className={`font-mono transition-opacity duration-200 ${isActive('/tower-defense')}`}
+        >
+          Tower Defense
+        </Link>
+        <Link 
+          href="/combined" 
+          className={`font-mono transition-opacity duration-200 ${isActive('/combined')}`}
+        >
+          Combined View
+        </Link>
+        <Link 
+          href="/globe" 
+          className={`font-mono transition-opacity duration-200 ${isActive('/globe')}`}
+        >
+          Globe View
         </Link>
         
       </div>

@@ -15,7 +15,7 @@ interface Categories {
   transfer: CategoryData;
   swap: CategoryData;
   stake: CategoryData;
-  bridge: CategoryData;
+  others: CategoryData;
 }
 
 export default function MonadVisualization() {
@@ -24,7 +24,7 @@ export default function MonadVisualization() {
     transfer: { count: 0, transactions: [], averageValue: 0 },
     swap: { count: 0, transactions: [], averageValue: 0 },
     stake: { count: 0, transactions: [], averageValue: 0 },
-    bridge: { count: 0, transactions: [], averageValue: 0 },
+    others: { count: 0, transactions: [], averageValue: 0 },
   });
 
   const [latestBlockHash, setLatestBlockHash] = useState<string>('');
@@ -120,7 +120,7 @@ export default function MonadVisualization() {
     return {
       transfer: (data.transfer.count / total) * 100 || 0,
       nft: (data.nft.count / total) * 100 || 0,
-      bridge: (data.bridge.count / total) * 100 || 0,
+      others: (data.others.count / total) * 100 || 0,
       swap: (data.swap.count / total) * 100 || 0
     };
   };
@@ -149,13 +149,13 @@ export default function MonadVisualization() {
     const transferAngle = (percentages.transfer / 100) * 360;
     const nftAngle = (percentages.nft / 100) * 360;
     const swapAngle = (percentages.swap / 100) * 360;
-    const bridgeAngle = (percentages.bridge / 100) * 360;
+    const othersAngle = (percentages.others / 100) * 360;
     
     return {
       transfer: { start: currentAngle, end: currentAngle + transferAngle },
       nft: { start: currentAngle + transferAngle, end: currentAngle + transferAngle + nftAngle },
       swap: { start: currentAngle + transferAngle + nftAngle, end: currentAngle + transferAngle + nftAngle + swapAngle },
-      bridge: { start: currentAngle + transferAngle + nftAngle + swapAngle, end: currentAngle + transferAngle + nftAngle + swapAngle + bridgeAngle }
+              others: { start: currentAngle + transferAngle + nftAngle + swapAngle, end: currentAngle + transferAngle + nftAngle + swapAngle + othersAngle }
     };
   };
 
@@ -167,7 +167,7 @@ export default function MonadVisualization() {
       { name: 'transfer', percentage: percentages.transfer },
       { name: 'nft', percentage: percentages.nft },
       { name: 'swap', percentage: percentages.swap },
-      { name: 'bridge', percentage: percentages.bridge }
+              { name: 'others', percentage: percentages.others }
     ];
     return sections.reduce((max, section) => 
       section.percentage > max.percentage ? section : max
@@ -203,7 +203,7 @@ export default function MonadVisualization() {
             </div>
             <div className="flex justify-between mt-1">
               <div className="text-xs font-mono" style={{color: '#28f1ff'}}>
-                Avg: {displayData.categories.transfer.averageValue.toFixed(4)} Monad
+                Avg: {displayData.categories.transfer.averageValue.toFixed(4)} MON
               </div>
               <div className="text-xs font-mono" style={{color: '#28f1ff'}}>
                 {percentages.transfer.toFixed(1)}%
@@ -228,7 +228,7 @@ export default function MonadVisualization() {
             </div>
             <div className="flex justify-between mt-1">
               <div className="text-xs font-mono" style={{color: '#f92962'}}>
-                Avg: {displayData.categories.nft.averageValue.toFixed(4)} Monad
+                Avg: {displayData.categories.nft.averageValue.toFixed(4)} MON
               </div>
               <div className="text-xs font-mono" style={{color: '#f92962'}}>
                 {percentages.nft.toFixed(1)}%
@@ -253,7 +253,7 @@ export default function MonadVisualization() {
             </div>
             <div className="flex justify-between mt-1">
               <div className="text-xs font-mono" style={{color: '#db2bff'}}>
-                Avg: {displayData.categories.swap.averageValue.toFixed(4)} Monad
+                Avg: {displayData.categories.swap.averageValue.toFixed(4)} MON
               </div>
               <div className="text-xs font-mono" style={{color: '#db2bff'}}>
                 {percentages.swap.toFixed(1)}%
@@ -265,23 +265,23 @@ export default function MonadVisualization() {
           <div className="flex flex-col">
             <div className="flex justify-between mb-2">
               <span className="font-mono text-sm md:text-base" style={{color: '#7e39d1'}}>Others</span>
-              <span className="font-mono text-sm md:text-base">{displayData.categories.bridge.count}</span>
+              <span className="font-mono text-sm md:text-base">{displayData.categories.others.count}</span>
             </div>
             <div className="h-3 md:h-4 bg-gray-800 rounded-full overflow-hidden">
               <div 
                 className="h-full rounded-full transition-all duration-500"
                 style={{ 
-                  width: `${percentages.bridge}%`,
+                  width: `${percentages.others}%`,
                   backgroundColor: '#7e39d1'
                 }}
               />
             </div>
             <div className="flex justify-between mt-1">
               <div className="text-xs font-mono" style={{color: '#7e39d1'}}>
-                Avg: {displayData.categories.bridge.averageValue.toFixed(4)} Monad
+                Avg: {displayData.categories.others.averageValue.toFixed(4)} MON
               </div>
               <div className="text-xs font-mono" style={{color: '#7e39d1'}}>
-                {percentages.bridge.toFixed(1)}%
+                {percentages.others.toFixed(1)}%
               </div>
             </div>
           </div>
@@ -297,15 +297,15 @@ export default function MonadVisualization() {
             Overall Avg: {(
               (displayData.categories.transfer.averageValue * displayData.categories.transfer.count +
                displayData.categories.nft.averageValue * displayData.categories.nft.count +
-               displayData.categories.bridge.averageValue * displayData.categories.bridge.count +
+                                displayData.categories.others.averageValue * displayData.categories.others.count +
                displayData.categories.swap.averageValue * displayData.categories.swap.count) /
               (displayData.total || 1)
-            ).toFixed(4)} Monad
+            ).toFixed(4)} MON
           </div>
         </div>
       </div>
 
-      {/* Main Monad Visualization */}
+      {/* Main MON Visualization */}
       <div className="flex-1 flex flex-col items-center">
         <h1 className="text-2xl md:text-4xl font-bold mb-8 md:mb-16 text-center text-white mt-8 md:mt-16">
           Monad Transaction Visualization
@@ -386,9 +386,9 @@ export default function MonadVisualization() {
             )}
             
             {/* Bridge/Others section */}
-            {percentages.bridge > 0 && (
-              <path 
-                d={createArcPath(16, 16, 16, angles.bridge.start, angles.bridge.end)}
+                        {percentages.others > 0 && (
+              <path
+                d={createArcPath(16, 16, 16, angles.others.start, angles.others.end)}
                 fill="#7e39d1"
                 mask="url(#monadMask)"
                 filter="url(#glow)"
@@ -452,7 +452,7 @@ export default function MonadVisualization() {
           </div>
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 md:w-4 md:h-4 rounded" style={{backgroundColor: '#7e39d1'}}></div>
-            <span className="font-mono text-xs md:text-sm">Others ({percentages.bridge.toFixed(1)}%)</span>
+                              <span className="font-mono text-xs md:text-sm">Others ({percentages.others.toFixed(1)}%)</span>
           </div>
         </div>
       </div>

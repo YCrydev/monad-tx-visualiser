@@ -15,7 +15,7 @@ interface Categories {
   transfer: CategoryData;
   swap: CategoryData;
   stake: CategoryData;
-  bridge: CategoryData;
+  others: CategoryData;
 }
 
 interface BubblePosition {
@@ -31,7 +31,7 @@ export default function BubbleVisualization() {
     transfer: { count: 0, transactions: [], averageValue: 0 },
     swap: { count: 0, transactions: [], averageValue: 0 },
     stake: { count: 0, transactions: [], averageValue: 0 },
-    bridge: { count: 0, transactions: [], averageValue: 0 },
+    others: { count: 0, transactions: [], averageValue: 0 },
   });
 
   const [latestBlockHash, setLatestBlockHash] = useState<string>('');
@@ -42,7 +42,7 @@ export default function BubbleVisualization() {
     transfer: { x: 250, y: 300, vx: -0.15, vy: 0.2 },
     swap: { x: 650, y: 300, vx: 0.1, vy: -0.15 },
     stake: { x: 350, y: 400, vx: -0.1, vy: -0.2 },
-    bridge: { x: 550, y: 400, vx: 0.15, vy: 0.1 },
+    others: { x: 550, y: 400, vx: 0.15, vy: 0.1 },
   });
 
   const [transitionData, setTransitionData] = useState<{
@@ -180,7 +180,7 @@ export default function BubbleVisualization() {
     return {
       transfer: (data.transfer.count / total) * 100 || 0,
       nft: (data.nft.count / total) * 100 || 0,
-      others: (data.bridge.count / total) * 100 || 0,
+      others: (data.others.count / total) * 100 || 0,
       swap: (data.swap.count / total) * 100 || 0
     };
   };
@@ -241,7 +241,7 @@ export default function BubbleVisualization() {
           <div className="flex flex-col">
             <div className="flex justify-between mb-2">
               <span className="font-mono">Others</span>
-              <span className="font-mono">{displayData.categories.bridge.count}</span>
+              <span className="font-mono">{displayData.categories.others.count}</span>
             </div>
             <div className="h-4 bg-gray-800 rounded-full overflow-hidden">
               <div 
@@ -250,7 +250,7 @@ export default function BubbleVisualization() {
               />
             </div>
             <div className="text-xs text-purple-400 mt-1 font-mono">
-              Avg: {displayData.categories.bridge.averageValue.toFixed(4)} Monad
+              Avg: {displayData.categories.others.averageValue.toFixed(4)} Monad
             </div>
           </div>
 
@@ -281,7 +281,7 @@ export default function BubbleVisualization() {
               Overall Avg: {(
                 (displayData.categories.transfer.averageValue * displayData.categories.transfer.count +
                  displayData.categories.nft.averageValue * displayData.categories.nft.count +
-                 displayData.categories.bridge.averageValue * displayData.categories.bridge.count +
+                 displayData.categories.others.averageValue * displayData.categories.others.count +
                  displayData.categories.swap.averageValue * displayData.categories.swap.count) /
                 (displayData.total || 1)
               ).toFixed(4)} Monad

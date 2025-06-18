@@ -40,7 +40,7 @@ interface Categories {
   transfer: CategoryData;
   swap: CategoryData;
   stake: CategoryData;
-  bridge: CategoryData;
+  others: CategoryData; // renamed from bridge
 }
 
 let currentBlockNumber: number | null = null;
@@ -215,7 +215,7 @@ function getFunctionSignature(input: string): string | null {
 // Enhanced transaction categorization
 export function categorizeTransactions(transactions: Transaction[]): Categories {
   const categories: Categories = {
-    bridge: { count: 0, transactions: [], averageValue: 0 },
+    others: { count: 0, transactions: [], averageValue: 0 },
     nft: { count: 0, transactions: [], averageValue: 0 },
     swap: { count: 0, transactions: [], averageValue: 0 },
     stake: { count: 0, transactions: [], averageValue: 0 },
@@ -225,7 +225,7 @@ export function categorizeTransactions(transactions: Transaction[]): Categories 
   transactions.forEach(tx => {
     const value = hexToNumber(tx.value);
     const signature = getFunctionSignature(tx.input);
-    let category: keyof Categories = 'bridge'; // default category
+    let category: keyof Categories = 'others'; // default category
 
     if (signature) {
       const functionName = FUNCTION_SIGNATURES[signature];
@@ -240,7 +240,7 @@ export function categorizeTransactions(transactions: Transaction[]): Categories 
         } else if (functionName.includes('stake')) {
           category = 'stake';
         } else if (functionName.includes('bridge')) {
-          category = 'bridge';
+          category = 'others';
         }
       }
     } else {

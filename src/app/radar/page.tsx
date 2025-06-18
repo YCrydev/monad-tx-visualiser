@@ -35,7 +35,7 @@ interface Categories {
   transfer: CategoryData;
   swap: CategoryData;
   stake: CategoryData;
-  bridge: CategoryData;
+  others: CategoryData;
 }
 
 export default function RadarView() {
@@ -44,7 +44,7 @@ export default function RadarView() {
     transfer: { count: 0, transactions: [], averageValue: 0 },
     swap: { count: 0, transactions: [], averageValue: 0 },
     stake: { count: 0, transactions: [], averageValue: 0 },
-    bridge: { count: 0, transactions: [], averageValue: 0 },
+    others: { count: 0, transactions: [], averageValue: 0 },
   });
 
   const [latestBlockHash, setLatestBlockHash] = useState<string>('');
@@ -114,7 +114,7 @@ export default function RadarView() {
     return {
       transfer: (txCategories.transfer.count / total) * 100 || 0,
       nft: (txCategories.nft.count / total) * 100 || 0,
-      other: (txCategories.bridge.count / total) * 100 || 0,
+      other: (txCategories.others.count / total) * 100 || 0,
       swap: (txCategories.swap.count / total) * 100 || 0
     };
   };
@@ -130,7 +130,7 @@ export default function RadarView() {
           txCategories.transfer.count,
           txCategories.nft.count,
           txCategories.swap.count,
-          txCategories.bridge.count,
+          txCategories.others.count,
           txCategories.stake.count,
         ],
         backgroundColor: 'rgba(131, 110, 249, 0.2)',
@@ -143,7 +143,7 @@ export default function RadarView() {
           txCategories.transfer.averageValue,
           txCategories.nft.averageValue,
           txCategories.swap.averageValue,
-          txCategories.bridge.averageValue,
+          txCategories.others.averageValue,
           txCategories.stake.averageValue,
         ],
         backgroundColor: 'rgba(32, 0, 82, 0.2)',
@@ -273,7 +273,7 @@ export default function RadarView() {
             <div className="flex flex-col">
               <div className="flex justify-between mb-2">
                 <span className="font-mono">Other</span>
-                <span className="font-mono">{txCategories.bridge.count}</span>
+                <span className="font-mono">{txCategories.others.count}</span>
               </div>
               <div className="h-4 bg-gray-800 rounded-full overflow-hidden">
                 <div 
@@ -282,7 +282,7 @@ export default function RadarView() {
                 />
               </div>
               <div className="text-xs text-purple-400 mt-1 font-mono">
-                Avg: {txCategories.bridge.averageValue.toFixed(4)} Monad
+                Avg: {txCategories.others.averageValue.toFixed(4)} Monad
               </div>
             </div>
 
@@ -313,7 +313,7 @@ export default function RadarView() {
                 Overall Avg: {(
                   (txCategories.transfer.averageValue * txCategories.transfer.count +
                    txCategories.nft.averageValue * txCategories.nft.count +
-                   txCategories.bridge.averageValue * txCategories.bridge.count +
+                   txCategories.others.averageValue * txCategories.others.count +
                    txCategories.swap.averageValue * txCategories.swap.count) /
                   (totalTransactions || 1)
                 ).toFixed(4)} Monad

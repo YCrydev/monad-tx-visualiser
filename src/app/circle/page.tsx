@@ -20,7 +20,7 @@ interface Categories {
   transfer: CategoryData;
   swap: CategoryData;
   stake: CategoryData;
-  bridge: CategoryData;
+  others: CategoryData;
 }
 
 export default function CircleVisualization() {
@@ -29,7 +29,7 @@ export default function CircleVisualization() {
     transfer: { count: 0, transactions: [], averageValue: 0 },
     swap: { count: 0, transactions: [], averageValue: 0 },
     stake: { count: 0, transactions: [], averageValue: 0 },
-    bridge: { count: 0, transactions: [], averageValue: 0 },
+    others: { count: 0, transactions: [], averageValue: 0 },
   });
 
   const [latestBlockHash, setLatestBlockHash] = useState<string>('');
@@ -125,7 +125,7 @@ export default function CircleVisualization() {
     return {
       transfer: (data.transfer.count / total) * 100 || 0,
       nft: (data.nft.count / total) * 100 || 0,
-      bridge: (data.bridge.count / total) * 100 || 0,
+      others: (data.others.count / total) * 100 || 0,
       swap: (data.swap.count / total) * 100 || 0
     };
   };
@@ -140,7 +140,7 @@ export default function CircleVisualization() {
           displayData.categories.transfer.count,
           displayData.categories.nft.count,
           displayData.categories.swap.count,
-          displayData.categories.bridge.count,
+          displayData.categories.others.count,
         ],
         backgroundColor: [
           'rgba(147, 51, 234, 0.8)',  // Purple
@@ -232,16 +232,16 @@ export default function CircleVisualization() {
         <div className="flex flex-col">
           <div className="flex justify-between mb-2">
             <span className="font-mono">Others</span>
-            <span className="font-mono">{displayData.categories.bridge.count}</span>
+            <span className="font-mono">{displayData.categories.others.count}</span>
           </div>
           <div className="h-4 bg-gray-800 rounded-full overflow-hidden">
             <div 
               className="h-full bg-gradient-to-r from-green-500 to-green-800 transition-all duration-500"
-              style={{ width: `${percentages.bridge}%` }}
+                              style={{ width: `${percentages.others}%` }}
             />
           </div>
           <div className="text-xs text-purple-400 mt-1 font-mono">
-            Avg: {displayData.categories.bridge.averageValue.toFixed(4)} Monad
+                          Avg: {displayData.categories.others.averageValue.toFixed(4)} Monad
           </div>
         </div>
 
@@ -272,7 +272,7 @@ export default function CircleVisualization() {
             Overall Avg: {(
               (displayData.categories.transfer.averageValue * displayData.categories.transfer.count +
                displayData.categories.nft.averageValue * displayData.categories.nft.count +
-               displayData.categories.bridge.averageValue * displayData.categories.bridge.count +
+                                displayData.categories.others.averageValue * displayData.categories.others.count +
                displayData.categories.swap.averageValue * displayData.categories.swap.count) /
               (displayData.total || 1)
             ).toFixed(4)} Monad

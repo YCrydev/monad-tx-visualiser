@@ -38,7 +38,7 @@ interface Categories {
   transfer: CategoryData;
   swap: CategoryData;
   stake: CategoryData;
-  bridge: CategoryData;
+  others: CategoryData;
 }
 
 export default function PolarAreaView() { // Changed from RadarView
@@ -47,7 +47,7 @@ export default function PolarAreaView() { // Changed from RadarView
     transfer: { count: 0, transactions: [], averageValue: 0 },
     swap: { count: 0, transactions: [], averageValue: 0 },
     stake: { count: 0, transactions: [], averageValue: 0 },
-    bridge: { count: 0, transactions: [], averageValue: 0 },
+    others: { count: 0, transactions: [], averageValue: 0 },
   });
 
   const [latestBlockHash, setLatestBlockHash] = useState<string>('');
@@ -117,7 +117,7 @@ export default function PolarAreaView() { // Changed from RadarView
     return {
       transfer: (txCategories.transfer.count / total) * 100 || 0,
       nft: (txCategories.nft.count / total) * 100 || 0,
-      other: (txCategories.bridge.count / total) * 100 || 0, // Assuming bridge is 'other'
+      other: (txCategories.others.count / total) * 100 || 0, // Using others category
       swap: (txCategories.swap.count / total) * 100 || 0
     };
   };
@@ -133,7 +133,7 @@ export default function PolarAreaView() { // Changed from RadarView
           txCategories.transfer.count,
           txCategories.nft.count,
           txCategories.swap.count,
-          txCategories.bridge.count, // 'Other' category corresponds to 'bridge'
+          txCategories.others.count, // 'Other' category corresponds to 'others'
           txCategories.stake.count,
         ],
         backgroundColor: [ // Array of colors for PolarArea
@@ -282,7 +282,7 @@ export default function PolarAreaView() { // Changed from RadarView
             <div className="flex flex-col">
               <div className="flex justify-between mb-2">
                 <span className="font-mono">Other</span>
-                <span className="font-mono">{txCategories.bridge.count}</span>
+                <span className="font-mono">{txCategories.others.count}</span>
               </div>
               <div className="h-4 bg-gray-800 rounded-full overflow-hidden">
                 <div 
@@ -291,7 +291,7 @@ export default function PolarAreaView() { // Changed from RadarView
                 />
               </div>
               <div className="text-xs text-purple-400 mt-1 font-mono">
-                Avg: {txCategories.bridge.averageValue.toFixed(4)} Monad
+                Avg: {txCategories.others.averageValue.toFixed(4)} Monad
               </div>
             </div>
 
@@ -326,7 +326,7 @@ export default function PolarAreaView() { // Changed from RadarView
                 Overall Avg: {(
                   (txCategories.transfer.averageValue * txCategories.transfer.count +
                    txCategories.nft.averageValue * txCategories.nft.count +
-                   txCategories.bridge.averageValue * txCategories.bridge.count + // Assuming bridge is 'other'
+                   txCategories.others.averageValue * txCategories.others.count + // Using others category
                    txCategories.swap.averageValue * txCategories.swap.count +
                    txCategories.stake.averageValue * txCategories.stake.count 
                   ) / (totalTransactions || 1)
