@@ -345,7 +345,9 @@ export default function DashboardPage() {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-gray-950 text-white p-6 pt-20">
+      <div className="min-h-screen text-white p-6 pt-20" style={{
+        background: 'linear-gradient(180deg, #000000 0%, #090f1d 100%)'
+      }}>
         <div className="max-w-[1500px] mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -475,6 +477,49 @@ export default function DashboardPage() {
               </div>
             </div>
             
+            {/* Block Information */}
+            <div className="mb-6 p-4 bg-gray-800/50 rounded-lg border border-gray-700">
+              <h4 className="text-lg font-bold mb-4 text-purple-300">Current Block</h4>
+              <div className="space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-400">Block Number:</span>
+                  <span className="font-mono text-green-400 text-lg">#{blockNumber || 'Loading...'}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-400">Total Transactions:</span>
+                  <span className="font-mono text-cyan-400">{totalTransactions}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-400">Block Hash:</span>
+                  <span className="font-mono text-yellow-400 text-xs">
+                    {latestBlockHash ? `${latestBlockHash.slice(0, 8)}...${latestBlockHash.slice(-6)}` : 'Loading...'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Network Statistics */}
+            <div className="mb-6 p-4 bg-gray-800/50 rounded-lg border border-gray-700">
+              <h4 className="text-lg font-bold mb-4 text-purple-300">Network Stats</h4>
+              <div className="space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-400">Network:</span>
+                  <span className="font-mono text-purple-400">Monad Testnet</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-400">Status:</span>
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                    <span className="font-mono text-green-400">Live</span>
+                  </div>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-400">Update Rate:</span>
+                  <span className="font-mono text-cyan-400">~2 sec</span>
+                </div>
+              </div>
+            </div>
+
             {/* Progress Bars */}
             <div className="space-y-6">
               {/* Transfer Progress Bar */}
