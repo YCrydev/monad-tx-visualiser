@@ -8,7 +8,6 @@ export const TRANSACTION_TYPES = {
   transfer: '#28f1ff',    // Cyan - matches monad page
   nft: '#f92962',         // Pink - matches monad page  
   swap: '#db2bff',        // Purple - matches monad page
-  stake: '#10B981',       // Green
   others: '#7e39d1',      // Purple - matches monad page
 } as const;
 
@@ -98,7 +97,7 @@ const TransactionSpectrum: React.FC<TransactionSpectrumProps> = ({
             id: `${blockHash}_${categoryName}`,
             transactions,
             timestamp: Date.now(),
-            yPosition: height + Math.random() * 100,
+            yPosition: height + Math.random() * 50, // Start from bottom of screen
             type: categoryName as TransactionType,
             isHighValue: transactions.some(tx => tx.isHighValue),
           });
@@ -166,20 +165,28 @@ const TransactionSpectrum: React.FC<TransactionSpectrumProps> = ({
         const x = leftPadding + laneIndex * laneWidth;
         const baseBlockHeight = Math.max(60, block.transactions.length * 12); // Base height
         
-        // Calculate number of lines based on transaction count
+        // Calculate number of lines based on transaction count - more lines for visual density
         const txCount = block.transactions.length;
         let numLines = 1;
-        let lineWidths = [20]; // Default single line width
+        let lineWidths = [24]; // Default single line width (wider)
         let lineHeights = [baseBlockHeight]; // Default single line height
         
-        if (txCount > 15) {
-          numLines = 3;
-          lineWidths = [16, 12, 8]; // Different sizes for multiple lines
-          lineHeights = [baseBlockHeight, baseBlockHeight * 0.75, baseBlockHeight * 0.5]; // Different heights
+        if (txCount > 20) {
+          numLines = 5; // More lines for high activity
+          lineWidths = [20, 16, 12, 10, 8]; // Multiple lines with varying widths
+          lineHeights = [baseBlockHeight, baseBlockHeight * 0.8, baseBlockHeight * 0.6, baseBlockHeight * 0.4, baseBlockHeight * 0.3];
+        } else if (txCount > 15) {
+          numLines = 4;
+          lineWidths = [18, 14, 12, 8]; // Four lines for better visual
+          lineHeights = [baseBlockHeight, baseBlockHeight * 0.75, baseBlockHeight * 0.5, baseBlockHeight * 0.35];
         } else if (txCount > 8) {
+          numLines = 3;
+          lineWidths = [20, 16, 12]; // Three lines of different sizes
+          lineHeights = [baseBlockHeight, baseBlockHeight * 0.7, baseBlockHeight * 0.4];
+        } else if (txCount > 3) {
           numLines = 2;
-          lineWidths = [18, 14]; // Two lines of different sizes
-          lineHeights = [baseBlockHeight, baseBlockHeight * 0.7]; // Different heights
+          lineWidths = [22, 18]; // Two lines for medium activity
+          lineHeights = [baseBlockHeight, baseBlockHeight * 0.65];
         }
         
         // Block color
@@ -196,8 +203,9 @@ const TransactionSpectrum: React.FC<TransactionSpectrumProps> = ({
           ctx.shadowBlur = 25 * pulseIntensity;
         }
 
-        // Draw multiple lines with gaps
-        const totalGaps = (numLines - 1) * 2; // 2px gaps between lines
+        // Draw multiple lines with gaps - enhanced spacing for more lines
+        const gapSize = numLines > 3 ? 3 : 2; // Larger gaps for more lines
+        const totalGaps = (numLines - 1) * gapSize;
         const totalLineWidth = lineWidths.reduce((sum, width) => sum + width, 0);
         const totalWidth = totalLineWidth + totalGaps;
         const startX = x + (laneWidth - totalWidth) / 2; // Center all lines
@@ -206,12 +214,12 @@ const TransactionSpectrum: React.FC<TransactionSpectrumProps> = ({
         lineWidths.forEach((lineWidth, lineIndex) => {
           const lineHeight = lineHeights[lineIndex];
           
-          // Draw the main block as a flat line
+          // Draw the main block as a flat line with enhanced glow
           ctx.fillStyle = color;
           ctx.fillRect(currentX, block.yPosition, lineWidth, lineHeight);
 
-          // Draw transaction tick marks (smaller and more subtle)
-          ctx.fillStyle = '#FFFFFF60'; // Semi-transparent white
+          // Draw transaction tick marks (smaller and more subtle) - enhanced for more lines
+          ctx.fillStyle = '#FFFFFF40'; // More subtle for busy visual
           const ticksPerLine = Math.ceil(block.transactions.length / numLines);
           const startTick = lineIndex * ticksPerLine;
           const endTick = Math.min(startTick + ticksPerLine, block.transactions.length);
@@ -221,7 +229,7 @@ const TransactionSpectrum: React.FC<TransactionSpectrumProps> = ({
             ctx.fillRect(currentX + 1, tickY, lineWidth - 2, 1);
           }
           
-          currentX += lineWidth + 2; // Move to next line position (with 2px gap)
+          currentX += lineWidth + gapSize; // Move to next line position with dynamic gap
         });
 
         // Reset shadow
@@ -236,9 +244,9 @@ const TransactionSpectrum: React.FC<TransactionSpectrumProps> = ({
       setBlocks(prev => prev
         .map(block => ({
           ...block,
-          yPosition: block.yPosition - (0.8 * animationSpeed), // Move upward
+          yPosition: block.yPosition - (1.2 * animationSpeed), // Move upward faster from bottom
         }))
-        .filter(block => block.yPosition > -100) // Remove off-screen blocks
+        .filter(block => block.yPosition > -200) // Remove off-screen blocks at top
       );
 
       // Draw the frame
@@ -310,7 +318,7 @@ const TransactionSpectrum: React.FC<TransactionSpectrumProps> = ({
       {/* Tooltip */}
       {showTooltips && hoveredBlock && (
         <div
-          className="absolute z-10 bg-gray-900 text-white p-3 rounded-lg shadow-lg pointer-events-none border border-gray-700"
+          className="absolute z-10 bg-gray-900 text-white p-3 rounded-lg shadow-lg pointer-events-none"
           style={{
             left: mousePosition.x + 10,
             top: mousePosition.y - 10,

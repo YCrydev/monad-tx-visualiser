@@ -21,12 +21,13 @@ const TransactionDetailsFlow: React.FC = () => {
         if (nextBlock && isSubscribed && nextBlock.hash !== latestBlockHash && !processedBlocks.has(nextBlock.hash)) {
           const allTransactions = nextBlock.transactions.slice(0, 20); // Get first 20 transactions
           
-          // Add timestamps and positions for animation - ultra fast flow
+          // Add timestamps and positions for animation - ultra fast flow from bottom
           const baseTimestamp = Date.now();
+          const windowHeight = window.innerHeight;
           const newTransactions = allTransactions.map((tx: any, index: number) => ({
             ...tx,
             id: `${nextBlock.hash}_${index}_${baseTimestamp}`, // Add timestamp to ensure uniqueness
-            yPosition: 700 + (index * 60), // Start further below with even tighter spacing
+            yPosition: windowHeight + (index * 60), // Start from bottom of window
             timestamp: baseTimestamp + (index * 30), // Ultra fast stagger
             type: Math.random() > 0.5 ? 'transfer' : Math.random() > 0.3 ? 'swap' : 'nft'
           }));
@@ -92,11 +93,11 @@ const TransactionDetailsFlow: React.FC = () => {
           className="absolute w-full px-2"
           style={{
             top: `${tx.yPosition}px`,
-            opacity: tx.yPosition < 0 ? 0 : tx.yPosition > 580 ? 0 : 1,
+            opacity: tx.yPosition < 0 ? 0 : 1,
           }}
         >
           <div 
-            className="bg-gray-800/90 rounded-lg p-2 mb-2 border-l-4 backdrop-blur-sm shadow-lg"
+            className="rounded-lg p-2 mb-2 border-l-4"
             style={{ borderLeftColor: getTypeColor(tx.type) }}
           >
             <div className="text-xs font-mono">
@@ -144,6 +145,7 @@ interface Categories {
 }
 
 export default function DashboardPage() {
+  const [windowHeight, setWindowHeight] = useState(800);
   const [txCategories, setTxCategories] = useState<Categories>({
     nft: { count: 0, transactions: [], averageValue: 0 },
     transfer: { count: 0, transactions: [], averageValue: 0 },
@@ -151,6 +153,18 @@ export default function DashboardPage() {
     stake: { count: 0, transactions: [], averageValue: 0 },
     others: { count: 0, transactions: [], averageValue: 0 },
   });
+
+  // Handle window resize to make spectrum full height
+  useEffect(() => {
+    const updateHeight = () => {
+      setWindowHeight(window.innerHeight);
+    };
+    
+    updateHeight();
+    window.addEventListener('resize', updateHeight);
+    
+    return () => window.removeEventListener('resize', updateHeight);
+  }, []);
 
   // Background audio effect
   useEffect(() => {
@@ -340,7 +354,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Main Layout with Monad Categories on Left */}
-        <div className="flex gap-6">
+        <div className="flex gap-6 h-full min-h-[calc(100vh-200px)]">
           {/* Left Side - Monad Transaction Categories */}
           <div className="w-80 flex-shrink-0 flex flex-col gap-4 text-white">
             <h3 className="text-xl font-bold mb-4">Transaction Categories</h3>
@@ -577,13 +591,13 @@ export default function DashboardPage() {
             </div>
           </div>
           
-          <div className="w-full">
+          <div className="w-full h-full">
             <TransactionSpectrum
               width={900}
-              height={600}
+              height={windowHeight - 140}
               animationSpeed={1.2}
               showTooltips={true}
-              className="w-full"
+              className="w-full h-full"
             />
           </div>
         </div>
@@ -593,7 +607,7 @@ export default function DashboardPage() {
           <div className="w-80 flex-shrink-0">
             <div className="h-full">
               <h3 className="text-xl font-bold mb-4 text-green-400">Live Transactions</h3>
-              <div className="relative h-[600px] overflow-hidden bg-gray-900/30 rounded-lg border border-gray-700">
+              <div className="relative h-full overflow-hidden">
                 <TransactionDetailsFlow />
               </div>
             </div>
