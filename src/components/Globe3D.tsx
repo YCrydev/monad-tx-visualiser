@@ -83,7 +83,7 @@ export default function Globe3D({ height = 600, width = 600 }: Globe3DProps) {
   const globeRef = useRef<any>(null);
 
   useEffect(() => {
-    if (!mountRef.current) return;
+    if (!mountRef.current || typeof window === 'undefined') return;
 
     // Initialize globe.gl
     const globe = new Globe(mountRef.current)

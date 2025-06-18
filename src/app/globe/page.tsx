@@ -3,7 +3,17 @@
 import { useEffect, useState } from 'react';
 import { categorizeTransactions, getNextBlock, Transaction } from '@/services/monadService';
 import Navbar from '@/components/Navbar';
-import Globe3D from '@/components/Globe3D';
+import dynamic from 'next/dynamic';
+
+// Dynamically import Globe3D to avoid SSR issues
+const Globe3D = dynamic(() => import('@/components/Globe3D'), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-[600px] bg-gray-900/20 rounded-lg p-4 flex items-center justify-center">
+      <div className="text-white text-lg">Loading 3D Globe...</div>
+    </div>
+  )
+});
 
 interface CategoryData {
   count: number;
