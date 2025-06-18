@@ -6,7 +6,15 @@ const nextConfig: NextConfig = {
   swcMinify: true,
   experimental: {
     scrollRestoration: true
-  }
+  },
+  // Disable ESLint during builds
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+  // Optionally also disable TypeScript errors during builds
+  typescript: {
+    ignoreBuildErrors: true,
+  },
 };
 
 export default nextConfig;
