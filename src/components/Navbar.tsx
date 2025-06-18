@@ -37,12 +37,12 @@ export default function Navbar() {
         >
           Tx Tetris
         </Link>
-        <Link 
+        {/* <Link 
           href="/tower-defense" 
           className={`font-mono transition-opacity duration-200 ${isActive('/tower-defense')}`}
         >
           Tower Defense
-        </Link>
+        </Link> */}
         <Link 
           href="/combined" 
           className={`font-mono transition-opacity duration-200 ${isActive('/combined')}`}

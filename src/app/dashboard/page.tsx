@@ -3,6 +3,119 @@
 import React, { useEffect, useState } from 'react';
 import { categorizeTransactions, getNextBlock, Transaction } from '@/services/monadService';
 import TransactionSpectrum from '../../components/TransactionSpectrum';
+import Navbar from '../../components/Navbar';
+
+// Transaction details flow component
+const TransactionDetailsFlow: React.FC = () => {
+  const [transactions, setTransactions] = useState<any[]>([]);
+  const [latestBlockHash, setLatestBlockHash] = useState<string>('');
+
+  useEffect(() => {
+    let isSubscribed = true;
+
+    const fetchTransactions = async () => {
+      try {
+        const nextBlock = await getNextBlock();
+        
+        if (nextBlock && isSubscribed && nextBlock.hash !== latestBlockHash) {
+          const allTransactions = nextBlock.transactions.slice(0, 20); // Get first 20 transactions
+          
+          // Add timestamps and positions for animation - fast flow
+          const newTransactions = allTransactions.map((tx: any, index: number) => ({
+            ...tx,
+            id: `${nextBlock.hash}_${index}`,
+            yPosition: 700 + (index * 80), // Start further below with tighter spacing
+            timestamp: Date.now() + (index * 50), // Much faster stagger
+            type: Math.random() > 0.5 ? 'transfer' : Math.random() > 0.3 ? 'swap' : 'nft'
+          }));
+          
+          setTransactions(prev => [...prev, ...newTransactions]);
+          setLatestBlockHash(nextBlock.hash);
+        }
+      } catch (error: unknown) {
+        console.error('Error fetching transaction details:', error);
+      }
+    };
+
+    fetchTransactions();
+    const interval = setInterval(fetchTransactions, 1500); // Fetch every 1.5 seconds for faster flow
+
+    return () => {
+      isSubscribed = false;
+      clearInterval(interval);
+    };
+  }, [latestBlockHash]);
+
+  // Animation loop - maximum speed to prevent clogging
+  useEffect(() => {
+    const animate = () => {
+      setTransactions(prev => prev
+        .map(tx => ({
+          ...tx,
+          yPosition: tx.yPosition - 6, // Move upward much faster
+        }))
+        .filter(tx => tx.yPosition > -250) // Remove off-screen transactions
+      );
+    };
+
+    const animationInterval = setInterval(animate, 8); // ~120fps for smoother fast movement
+
+    return () => clearInterval(animationInterval);
+  }, []);
+
+  const getTypeColor = (type: string) => {
+    switch (type) {
+      case 'transfer': return '#28f1ff';
+      case 'nft': return '#f92962';
+      case 'swap': return '#db2bff';
+      default: return '#7e39d1';
+    }
+  };
+
+  return (
+    <div className="relative w-full h-full">
+      {transactions.map((tx) => (
+        <div
+          key={tx.id}
+          className="absolute w-full px-2"
+          style={{
+            top: `${tx.yPosition}px`,
+            opacity: tx.yPosition < 0 ? 0 : tx.yPosition > 580 ? 0 : 1,
+          }}
+        >
+          <div 
+            className="bg-gray-800/90 rounded-lg p-2 mb-2 border-l-4 backdrop-blur-sm shadow-lg"
+            style={{ borderLeftColor: getTypeColor(tx.type) }}
+          >
+            <div className="text-xs font-mono">
+              <div className="flex justify-between items-center mb-1">
+                <span 
+                  className="font-bold text-xs uppercase"
+                  style={{ color: getTypeColor(tx.type) }}
+                >
+                  {tx.type}
+                </span>
+                <span className="text-gray-400 text-[10px]">
+                  {new Date(tx.timestamp).toLocaleTimeString().slice(-8, -3)}
+                </span>
+              </div>
+              <div className="text-green-400 text-[10px] mb-1">
+                {tx.hash?.slice(0, 12)}...
+              </div>
+              <div className="text-gray-300 text-[10px]">
+                <div>From: {tx.from?.slice(0, 8)}...</div>
+                <div>To: {tx.to?.slice(0, 8)}...</div>
+              </div>
+              <div className="text-yellow-400 text-[10px] mt-1">
+                {(parseInt(tx.value || '0', 16) / 1e18).toFixed(4)} MON
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
 
 interface CategoryData {
   count: number;
@@ -26,6 +139,33 @@ export default function DashboardPage() {
     stake: { count: 0, transactions: [], averageValue: 0 },
     others: { count: 0, transactions: [], averageValue: 0 },
   });
+
+  // Background audio effect
+  useEffect(() => {
+    const audio = new Audio('/ambient-soundscapes-007-space-atmosphere-304974.mp3');
+    audio.loop = true;
+    audio.volume = 0.3; // Set to 30% volume for ambient background
+    
+    // Auto-play with user interaction fallback
+    const playAudio = () => {
+      audio.play().catch(error => {
+        console.log('Audio autoplay prevented:', error);
+        // Add click listener to start audio on first user interaction
+        const startAudio = () => {
+          audio.play();
+          document.removeEventListener('click', startAudio);
+        };
+        document.addEventListener('click', startAudio);
+      });
+    };
+
+    playAudio();
+
+    return () => {
+      audio.pause();
+      audio.currentTime = 0;
+    };
+  }, []);
 
   const [latestBlockHash, setLatestBlockHash] = useState<string>('');
   const [blockNumber, setBlockNumber] = useState<string>('');
@@ -177,8 +317,10 @@ export default function DashboardPage() {
   const largestSection = getLargestSection();
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white p-6">
-      <div className="max-w-7xl mx-auto">
+    <>
+      <Navbar />
+      <div className="min-h-screen bg-gray-950 text-white p-6 pt-20">
+        <div className="max-w-[1500px] mx-auto">
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Monad Network Dashboard</h1>
@@ -186,9 +328,9 @@ export default function DashboardPage() {
         </div>
 
         {/* Main Layout with Monad Categories on Left */}
-        <div className="flex gap-8">
+        <div className="flex gap-6">
           {/* Left Side - Monad Transaction Categories */}
-          <div className="w-80 flex flex-col gap-4 text-white">
+          <div className="w-80 flex-shrink-0 flex flex-col gap-4 text-white">
             <h3 className="text-xl font-bold mb-4">Transaction Categories</h3>
             
             {/* Spinning Monad Visualization - Smaller Version */}
@@ -413,101 +555,40 @@ export default function DashboardPage() {
 
           </div>
 
-          {/* Right Side - Existing Dashboard Content */}
-          <div className="flex-1">
-
-        {/* Dashboard Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          {/* Network Stats */}
-          <div className="bg-gray-900 rounded-lg p-6 border border-gray-700">
-            <h3 className="text-lg font-bold mb-4 text-blue-400">Network Stats</h3>
-            <div className="space-y-3">
-              <div className="flex justify-between">
-                <span className="text-gray-400">Block Height:</span>
-                <span className="text-white font-mono">2,341,567</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-400">TPS:</span>
-                <span className="text-green-400 font-mono">847</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-400">Active Validators:</span>
-                <span className="text-white font-mono">1,247</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-400">Network Load:</span>
-                <span className="text-yellow-400 font-mono">73%</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Recent Activity */}
-          <div className="bg-gray-900 rounded-lg p-6 border border-gray-700">
-            <h3 className="text-lg font-bold mb-4 text-green-400">Recent Activity</h3>
-            <div className="space-y-2 text-sm">
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
-                <span className="text-gray-300">Token Transfer (0x7a4f...)</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-purple-400 rounded-full"></div>
-                <span className="text-gray-300">Swap on MonadDEX</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-orange-400 rounded-full"></div>
-                <span className="text-gray-300">Contract Deploy</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-green-400 rounded-full"></div>
-                <span className="text-gray-300">Contract Call</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Gas Tracker */}
-          <div className="bg-gray-900 rounded-lg p-6 border border-gray-700">
-            <h3 className="text-lg font-bold mb-4 text-purple-400">Gas Tracker</h3>
-            <div className="space-y-3">
-              <div className="flex justify-between">
-                <span className="text-gray-400">Base Fee:</span>
-                <span className="text-white font-mono">12 gwei</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-400">Priority Fee:</span>
-                <span className="text-yellow-400 font-mono">2 gwei</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-400">Average Gas:</span>
-                <span className="text-white font-mono">21,000</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
+          {/* Center - Transaction Spectrum */}
+          <div className="flex-1 min-w-0">
         {/* Transaction Spectrum - Main Feature */}
-        <div>
+        <div className="w-full">
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-bold text-blue-400">Live Transaction Flow</h2>
             <div className="text-sm text-gray-400">
               Real-time visualization • Updates every 2 seconds
             </div>
           </div>
           
-          <div className="flex justify-center">
+          <div className="w-full">
             <TransactionSpectrum
-              width={1000}
-              height={400}
+              width={900}
+              height={600}
               animationSpeed={1.2}
               showTooltips={true}
-              className=""
+              className="w-full"
             />
           </div>
         </div>
+          </div>
 
-
+          {/* Right Side - Live Transaction Details */}
+          <div className="w-80 flex-shrink-0">
+            <div className="h-full">
+              <h3 className="text-xl font-bold mb-4 text-green-400">Live Transactions</h3>
+              <div className="relative h-[600px] overflow-hidden bg-gray-900/30 rounded-lg border border-gray-700">
+                <TransactionDetailsFlow />
+              </div>
+            </div>
           </div>
         </div>
+        </div>
       </div>
-    </div>
+    </>
   );
 } 

@@ -46,7 +46,7 @@ interface TransactionSpectrumProps {
 
 const TransactionSpectrum: React.FC<TransactionSpectrumProps> = ({
   width = 800,
-  height = 600,
+  height = 1200,
   className = '',
   animationSpeed = 1,
   showTooltips = true,
@@ -228,16 +228,7 @@ const TransactionSpectrum: React.FC<TransactionSpectrumProps> = ({
         ctx.shadowBlur = 0;
       });
 
-      // Draw lane labels at the top (only for swap and stake)
-      ctx.fillStyle = '#F8FAFC';
-      ctx.font = '12px monospace';
-      ctx.textAlign = 'center';
-      lanes.forEach((lane, index) => {
-        if (lane === 'swap' || lane === 'stake') {
-          const x = leftPadding + index * laneWidth + laneWidth / 2;
-          ctx.fillText(lane, x, 20);
-        }
-      });
+      // No lane labels
     };
 
     const animate = () => {
