@@ -9,6 +9,7 @@ import Navbar from '../../components/Navbar';
 const TransactionDetailsFlow: React.FC = () => {
   const [transactions, setTransactions] = useState<any[]>([]);
   const [latestBlockHash, setLatestBlockHash] = useState<string>('');
+  const [processedBlocks, setProcessedBlocks] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     let isSubscribed = true;
@@ -17,20 +18,22 @@ const TransactionDetailsFlow: React.FC = () => {
       try {
         const nextBlock = await getNextBlock();
         
-        if (nextBlock && isSubscribed && nextBlock.hash !== latestBlockHash) {
+        if (nextBlock && isSubscribed && nextBlock.hash !== latestBlockHash && !processedBlocks.has(nextBlock.hash)) {
           const allTransactions = nextBlock.transactions.slice(0, 20); // Get first 20 transactions
           
-          // Add timestamps and positions for animation - fast flow
+          // Add timestamps and positions for animation - ultra fast flow
+          const baseTimestamp = Date.now();
           const newTransactions = allTransactions.map((tx: any, index: number) => ({
             ...tx,
-            id: `${nextBlock.hash}_${index}`,
-            yPosition: 700 + (index * 80), // Start further below with tighter spacing
-            timestamp: Date.now() + (index * 50), // Much faster stagger
+            id: `${nextBlock.hash}_${index}_${baseTimestamp}`, // Add timestamp to ensure uniqueness
+            yPosition: 700 + (index * 60), // Start further below with even tighter spacing
+            timestamp: baseTimestamp + (index * 30), // Ultra fast stagger
             type: Math.random() > 0.5 ? 'transfer' : Math.random() > 0.3 ? 'swap' : 'nft'
           }));
           
           setTransactions(prev => [...prev, ...newTransactions]);
           setLatestBlockHash(nextBlock.hash);
+          setProcessedBlocks(prev => new Set([...prev, nextBlock.hash]));
         }
       } catch (error: unknown) {
         console.error('Error fetching transaction details:', error);
@@ -38,13 +41,13 @@ const TransactionDetailsFlow: React.FC = () => {
     };
 
     fetchTransactions();
-    const interval = setInterval(fetchTransactions, 1500); // Fetch every 1.5 seconds for faster flow
+    const interval = setInterval(fetchTransactions, 800); // Fetch every 0.8 seconds for ultra fast flow
 
     return () => {
       isSubscribed = false;
       clearInterval(interval);
     };
-  }, [latestBlockHash]);
+  }, [latestBlockHash, processedBlocks]);
 
   // Animation loop - maximum speed to prevent clogging
   useEffect(() => {
@@ -52,15 +55,24 @@ const TransactionDetailsFlow: React.FC = () => {
       setTransactions(prev => prev
         .map(tx => ({
           ...tx,
-          yPosition: tx.yPosition - 6, // Move upward much faster
+          yPosition: tx.yPosition - 10, // Move upward ultra fast
         }))
         .filter(tx => tx.yPosition > -250) // Remove off-screen transactions
       );
     };
 
-    const animationInterval = setInterval(animate, 8); // ~120fps for smoother fast movement
+    const animationInterval = setInterval(animate, 6); // ~160fps for ultra smooth fast movement
 
     return () => clearInterval(animationInterval);
+  }, []);
+
+  // Clean up old processed blocks periodically to prevent memory issues
+  useEffect(() => {
+    const cleanup = setInterval(() => {
+      setProcessedBlocks(new Set()); // Clear processed blocks every 30 seconds
+    }, 30000);
+
+    return () => clearInterval(cleanup);
   }, []);
 
   const getTypeColor = (type: string) => {
@@ -459,7 +471,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="h-4 bg-gray-800 rounded-full overflow-hidden">
                   <div 
-                    className="h-full rounded-full transition-all duration-500"
+                    className="h-full rounded-full transition-all duration-200"
                     style={{ 
                       width: `${percentages.transfer}%`,
                       backgroundColor: '#28f1ff'
@@ -484,7 +496,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="h-4 bg-gray-800 rounded-full overflow-hidden">
                   <div 
-                    className="h-full rounded-full transition-all duration-500"
+                    className="h-full rounded-full transition-all duration-200"
                     style={{ 
                       width: `${percentages.nft}%`,
                       backgroundColor: '#f92962'
@@ -509,7 +521,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="h-4 bg-gray-800 rounded-full overflow-hidden">
                   <div 
-                    className="h-full rounded-full transition-all duration-500"
+                    className="h-full rounded-full transition-all duration-200"
                     style={{ 
                       width: `${percentages.swap}%`,
                       backgroundColor: '#db2bff'
@@ -534,7 +546,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="h-4 bg-gray-800 rounded-full overflow-hidden">
                   <div 
-                    className="h-full rounded-full transition-all duration-500"
+                    className="h-full rounded-full transition-all duration-200"
                     style={{ 
                       width: `${percentages.others}%`,
                       backgroundColor: '#7e39d1'
@@ -588,6 +600,7 @@ export default function DashboardPage() {
           </div>
         </div>
         </div>
+
       </div>
     </>
   );

@@ -14,12 +14,18 @@ export default function Navbar() {
     <nav className="fixed top-0 left-0 right-0 bg-black bg-opacity-90 p-4 z-50 border-b border-purple-900">
       <div className="flex justify-center space-x-6">
         <Link 
+          href="/dashboard" 
+          className={`font-mono transition-opacity duration-200 ${isActive('/dashboard')}`}
+        >
+          Dashboard
+        </Link>
+        <Link 
           href="/monad" 
           className={`font-mono transition-opacity duration-200 ${isActive('/monad')}`}
         >
           Monad View
         </Link>
-        <Link 
+        {/* <Link 
           href="/radar" 
           className={`font-mono transition-opacity duration-200 ${isActive('/radar')}`}
         >
@@ -30,7 +36,7 @@ export default function Navbar() {
           className={`font-mono transition-opacity duration-200 ${isActive('/polar')}`}
         >
           Polar View
-        </Link>
+        </Link> */}
         <Link 
           href="/tetris" 
           className={`font-mono transition-opacity duration-200 ${isActive('/tetris')}`}

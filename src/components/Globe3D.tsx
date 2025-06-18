@@ -20,6 +20,7 @@ interface Validator {
   isp?: string;
   org?: string;
   node_id?: string;
+  isHighlighted?: boolean;
 }
 
 // Transform real data to our Validator interface
@@ -37,41 +38,9 @@ const monadValidators: Validator[] = realValidatorData.data.map((validator, inde
   org: validator.org,
   node_id: validator.node_id,
   color: '#00ff88', // Active green color
-  size: 0.3 // Consistent size for all validators
+  size: 0.3, // Consistent size for all validators
+  isHighlighted: false
 }));
-
-// Connection arcs between validators
-const getValidatorConnections = (validators: Validator[]): any[] => {
-  const activeValidators = validators.filter(v => v.status === 'active');
-  const connections: any[] = [];
-  
-  // Create connections between geographically close validators
-  for (let i = 0; i < activeValidators.length; i++) {
-    for (let j = i + 1; j < activeValidators.length; j++) {
-      const v1 = activeValidators[i];
-      const v2 = activeValidators[j];
-      
-      // Calculate distance between validators
-      const distance = Math.sqrt(
-        Math.pow(v1.lat - v2.lat, 2) + Math.pow(v1.lng - v2.lng, 2)
-      );
-      
-      // Create connection if validators are within reasonable distance
-      if (distance < 30) { // Adjust threshold as needed
-        connections.push({
-          startLat: v1.lat,
-          startLng: v1.lng,
-          endLat: v2.lat,
-          endLng: v2.lng,
-          color: '#00ff88aa',
-          stroke: 2
-        });
-      }
-    }
-  }
-  
-  return connections.slice(0, 50); // Limit connections to avoid clutter
-};
 
 interface Globe3DProps {
   height?: number;
@@ -81,6 +50,7 @@ interface Globe3DProps {
 export default function Globe3D({ height = 600, width = 600 }: Globe3DProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const globeRef = useRef<any>(null);
+  const [highlightedValidator, setHighlightedValidator] = useState<string | null>(null);
 
   useEffect(() => {
     if (!mountRef.current || typeof window === 'undefined') return;
@@ -89,50 +59,62 @@ export default function Globe3D({ height = 600, width = 600 }: Globe3DProps) {
     const globe = new Globe(mountRef.current)
       .globeImageUrl('//unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
       .bumpImageUrl('//unpkg.com/three-globe/example/img/earth-topology.png')
-      .backgroundImageUrl('//unpkg.com/three-globe/example/img/night-sky.png')
       .width(width)
       .height(height);
 
+    // Apply grayscale filter to the earth
+    globe.scene().children.forEach((child: any) => {
+      if (child.material && child.material.map) {
+        // Apply grayscale filter using CSS-like filter
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (ctx && child.material.map.image) {
+          canvas.width = child.material.map.image.width;
+          canvas.height = child.material.map.image.height;
+          ctx.filter = 'grayscale(100%)';
+          ctx.drawImage(child.material.map.image, 0, 0);
+          child.material.map.image = canvas;
+          child.material.map.needsUpdate = true;
+        }
+      }
+    });
+
     globeRef.current = globe;
 
-    // Add validator points
+    // Add validator points with dynamic highlighting
     globe
       .pointsData(monadValidators)
       .pointLat('lat')
       .pointLng('lng')
-      .pointColor((d: any) => d.color)
-      .pointAltitude(0.02)
-      .pointRadius((d: any) => d.size)
+      .pointColor((d: any) => {
+        const validator = d as Validator;
+        return highlightedValidator === validator.id ? '#00FFFF' : '#00ff88';
+      })
+      .pointAltitude((d: any) => {
+        const validator = d as Validator;
+        return highlightedValidator === validator.id ? 0.5 : 0.02;
+      })
+      .pointRadius((d: any) => {
+        const validator = d as Validator;
+        return highlightedValidator === validator.id ? 1.5 : 0.3;
+      })
       .pointLabel((d: any) => {
         const validator = d as Validator;
         return `
           <div style="background: rgba(0,0,0,0.8); color: white; padding: 12px; border-radius: 8px; font-family: monospace; font-size: 12px; max-width: 250px;">
-            <div style="color: #00ff88; font-weight: bold; margin-bottom: 8px;">${validator.name}</div>
+            <div style="color: ${highlightedValidator === validator.id ? '#00FFFF' : '#00ff88'}; font-weight: bold; margin-bottom: 8px;">${validator.name}</div>
             <div style="margin-bottom: 4px;"><strong>Status:</strong> <span style="color: #00ff88;">Active</span></div>
             <div style="margin-bottom: 4px;"><strong>Stake:</strong> ${validator.stake} MONAD</div>
             <div style="margin-bottom: 4px;"><strong>ISP:</strong> ${validator.isp || 'N/A'}</div>
             <div style="margin-bottom: 4px;"><strong>Organization:</strong> ${validator.org || 'N/A'}</div>
             <div style="font-size: 10px; color: #888; word-break: break-all;"><strong>Address:</strong> ${validator.address}</div>
+            ${highlightedValidator === validator.id ? '<div style="color: #00FFFF; font-weight: bold; margin-top: 8px;">🔥 HIGHLIGHTED</div>' : ''}
           </div>
         `;
       })
       .onPointClick((point: any) => {
         console.log('Validator clicked:', point);
       });
-
-    // Add connection arcs
-    const connections = getValidatorConnections(monadValidators);
-    globe
-      .arcsData(connections)
-      .arcStartLat('startLat')
-      .arcStartLng('startLng')
-      .arcEndLat('endLat')
-      .arcEndLng('endLng')
-      .arcColor((d: any) => d.color)
-      .arcStroke((d: any) => d.stroke)
-      .arcDashLength(0.4)
-      .arcDashGap(0.2)
-      .arcDashAnimateTime(2000);
 
     // Auto-rotate
     globe.controls().autoRotate = true;
@@ -146,6 +128,36 @@ export default function Globe3D({ height = 600, width = 600 }: Globe3DProps) {
     };
   }, [width, height]);
 
+  // Update points when highlighted validator changes (without reloading globe)
+  useEffect(() => {
+    if (globeRef.current && highlightedValidator) {
+      // Update the points data to trigger re-render of points only
+      globeRef.current.pointsData([...monadValidators]);
+      
+      // Find the highlighted validator
+      const highlightedValidatorData = monadValidators.find(v => v.id === highlightedValidator);
+      if (highlightedValidatorData) {
+        // Navigate to the highlighted validator with smooth animation
+        globeRef.current.pointOfView({
+          lat: highlightedValidatorData.lat,
+          lng: highlightedValidatorData.lng,
+          altitude: 2.5 // Zoom level - lower is closer
+        }, 1000); // Animation duration in ms
+      }
+    }
+  }, [highlightedValidator]);
+
+  // Random point highlighting every second
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const randomIndex = Math.floor(Math.random() * monadValidators.length);
+      const randomValidator = monadValidators[randomIndex];
+      setHighlightedValidator(randomValidator.id);
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   const totalValidators = monadValidators.length;
   const activeValidators = monadValidators.filter(v => v.status === 'active').length;
   const totalStake = monadValidators.reduce((sum, v) => sum + v.stake, 0);
@@ -153,25 +165,6 @@ export default function Globe3D({ height = 600, width = 600 }: Globe3DProps) {
   return (
     <div className="relative">
       <div ref={mountRef} />
-      
-      {/* Stats overlay */}
-      <div className="absolute top-4 left-4 bg-black/80 text-white p-4 rounded-lg font-mono text-sm">
-        <div className="space-y-2">
-          <div className="text-green-400 font-bold">Monad Network</div>
-          <div>Total Validators: <span className="text-blue-400">{totalValidators}</span></div>
-          <div>Active: <span className="text-green-400">{activeValidators}</span></div>
-          <div>Total Stake: <span className="text-yellow-400">{totalStake} MONAD</span></div>
-        </div>
-      </div>
-
-      {/* Controls */}
-      <div className="absolute top-4 right-4 bg-black/80 text-white p-4 rounded-lg">
-        <div className="text-xs space-y-1">
-          <div>🖱️ Click & drag to rotate</div>
-          <div>🔍 Scroll to zoom</div>
-          <div>📍 Hover pins for details</div>
-        </div>
-      </div>
     </div>
   );
 } 
