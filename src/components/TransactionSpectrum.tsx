@@ -214,12 +214,14 @@ const TransactionSpectrum: React.FC<TransactionSpectrumProps> = ({
         lineWidths.forEach((lineWidth, lineIndex) => {
           const lineHeight = lineHeights[lineIndex];
           
-          // Draw the main block as a flat line with enhanced glow
+          // Draw the main block as a flat line with enhanced glow - made more transparent
+          ctx.globalAlpha = 0.4; // Increased transparency (was default 1.0)
           ctx.fillStyle = color;
           ctx.fillRect(currentX, block.yPosition, lineWidth, lineHeight);
 
           // Draw transaction tick marks (smaller and more subtle) - enhanced for more lines
-          ctx.fillStyle = '#FFFFFF40'; // More subtle for busy visual
+          ctx.globalAlpha = 0.2; // More transparent for tick marks
+          ctx.fillStyle = '#FFFFFF'; // Remove alpha from color since we're using globalAlpha
           const ticksPerLine = Math.ceil(block.transactions.length / numLines);
           const startTick = lineIndex * ticksPerLine;
           const endTick = Math.min(startTick + ticksPerLine, block.transactions.length);
@@ -232,7 +234,8 @@ const TransactionSpectrum: React.FC<TransactionSpectrumProps> = ({
           currentX += lineWidth + gapSize; // Move to next line position with dynamic gap
         });
 
-        // Reset shadow
+        // Reset alpha and shadow
+        ctx.globalAlpha = 1.0;
         ctx.shadowBlur = 0;
       });
 
@@ -244,7 +247,7 @@ const TransactionSpectrum: React.FC<TransactionSpectrumProps> = ({
       setBlocks(prev => prev
         .map(block => ({
           ...block,
-          yPosition: block.yPosition - (1.2 * animationSpeed), // Move upward faster from bottom
+          yPosition: block.yPosition - (3.5 * animationSpeed), // Increased speed from 1.2 to 3.5 for much faster movement
         }))
         .filter(block => block.yPosition > -200) // Remove off-screen blocks at top
       );

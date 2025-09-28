@@ -21,16 +21,22 @@ const TransactionDetailsFlow: React.FC = () => {
         if (nextBlock && isSubscribed && nextBlock.hash !== latestBlockHash && !processedBlocks.has(nextBlock.hash)) {
           const allTransactions = nextBlock.transactions.slice(0, 20); // Get first 20 transactions
           
-          // Add timestamps and positions for animation - ultra fast flow from bottom
+          // Add timestamps and positions for animation - ultra fast flow from bottom with random spacing
           const baseTimestamp = Date.now();
           const windowHeight = window.innerHeight;
-          const newTransactions = allTransactions.map((tx: any, index: number) => ({
-            ...tx,
-            id: `${nextBlock.hash}_${index}_${baseTimestamp}`, // Add timestamp to ensure uniqueness
-            yPosition: windowHeight + (index * 60), // Start from bottom of window
-            timestamp: baseTimestamp + (index * 30), // Ultra fast stagger
-            type: Math.random() > 0.5 ? 'transfer' : Math.random() > 0.3 ? 'swap' : 'nft'
-          }));
+          const newTransactions = allTransactions.map((tx: any, index: number) => {
+            const randomOffset = Math.random() * 200; // Random offset between 0-200px
+            const baseSpacing = index * 60; // Base spacing between transactions
+            const horizontalOffset = Math.random() * 80 - 40; // Random horizontal offset between -40px to +40px
+            return {
+              ...tx,
+              id: `${nextBlock.hash}_${index}_${baseTimestamp}`, // Add timestamp to ensure uniqueness
+              yPosition: windowHeight + baseSpacing + randomOffset, // Start from bottom with random offset
+              xOffset: horizontalOffset, // Store horizontal offset for staggered appearance
+              timestamp: baseTimestamp + (index * 30), // Ultra fast stagger
+              type: Math.random() > 0.5 ? 'transfer' : Math.random() > 0.3 ? 'swap' : 'nft'
+            };
+          });
           
           setTransactions(prev => [...prev, ...newTransactions]);
           setLatestBlockHash(nextBlock.hash);
@@ -90,9 +96,11 @@ const TransactionDetailsFlow: React.FC = () => {
       {transactions.map((tx) => (
         <div
           key={tx.id}
-          className="absolute w-full px-2"
+          className="absolute px-2"
           style={{
-            top: `${tx.yPosition}px`,
+            top: `${tx.yPosition + (tx.yJitter || 0)}px`,
+            left: `${tx.xOffset || 0}px`,
+            width: 'calc(100% - 20px)',
             opacity: tx.yPosition < 0 ? 0 : 1,
           }}
         >
@@ -146,6 +154,8 @@ interface Categories {
 
 export default function DashboardPage() {
   const [windowHeight, setWindowHeight] = useState(800);
+  const [showBillMonad, setShowBillMonad] = useState(true);
+  const [billPosition, setBillPosition] = useState({ x: 100, y: 100 });
   const [txCategories, setTxCategories] = useState<Categories>({
     nft: { count: 0, transactions: [], averageValue: 0 },
     transfer: { count: 0, transactions: [], averageValue: 0 },
@@ -165,6 +175,44 @@ export default function DashboardPage() {
     
     return () => window.removeEventListener('resize', updateHeight);
   }, []);
+
+  // Bill Monad bouncing animation
+  useEffect(() => {
+    if (!showBillMonad) return;
+
+    let animationId: number;
+    let directionX = 2;
+    let directionY = 1.5;
+
+    const animateBill = () => {
+      setBillPosition(prev => {
+        let newX = prev.x + directionX;
+        let newY = prev.y + directionY;
+
+        // Bounce off walls
+        if (newX <= 0 || newX >= window.innerWidth - 150) {
+          directionX = -directionX;
+          newX = prev.x + directionX;
+        }
+        if (newY <= 80 || newY >= window.innerHeight - 150) {
+          directionY = -directionY;
+          newY = prev.y + directionY;
+        }
+
+        return { x: newX, y: newY };
+      });
+
+      animationId = requestAnimationFrame(animateBill);
+    };
+
+    animationId = requestAnimationFrame(animateBill);
+
+    return () => {
+      if (animationId) {
+        cancelAnimationFrame(animationId);
+      }
+    };
+  }, [showBillMonad]);
 
   // Background audio effect
   useEffect(() => {
@@ -345,10 +393,73 @@ export default function DashboardPage() {
   return (
     <>
       <Navbar />
+      
+      {/* Bill Monad Dancing Gif */}
+      {showBillMonad && (
+        <div
+          className="fixed z-50 cursor-pointer transition-transform hover:scale-110"
+          style={{
+            left: `${billPosition.x}px`,
+            top: `${billPosition.y}px`,
+          }}
+          onClick={() => setShowBillMonad(false)}
+        >
+          <div className="relative">
+            <img
+              src="/bill-monad.gif"
+              alt="Dancing Bill Monad"
+              className="w-32 h-32 object-contain drop-shadow-2xl"
+            />
+            <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2">
+              <div className="bg-purple-600 text-white px-3 py-1 rounded-full text-sm font-bold animate-bounce shadow-lg">
+                Click Me!
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      
       <div className="min-h-screen text-white p-6 pt-20" style={{
         background: 'linear-gradient(180deg, #000000 0%, #090f1d 100%)'
       }}>
-        <div className="max-w-[1500px] mx-auto">
+        {/* Animated Fog Background Effect */}
+        <div className="fixed inset-0 pointer-events-none z-0">
+          {/* Multiple fog layers for depth */}
+          <div 
+            className="absolute inset-0 opacity-30"
+            style={{
+              background: `
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 119, 198, 0.2) 0%, transparent 50%)
+              `,
+              animation: 'fogFloat1 20s ease-in-out infinite alternate'
+            }}
+          />
+          <div 
+            className="absolute inset-0 opacity-20"
+            style={{
+              background: `
+                radial-gradient(circle at 60% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 60%),
+                radial-gradient(circle at 30% 70%, rgba(120, 119, 198, 0.25) 0%, transparent 40%),
+                radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.08) 0%, transparent 50%)
+              `,
+              animation: 'fogFloat2 25s ease-in-out infinite alternate-reverse'
+            }}
+          />
+          <div 
+            className="absolute inset-0 opacity-15"
+            style={{
+              background: `
+                radial-gradient(circle at 50% 50%, rgba(120, 119, 198, 0.2) 0%, transparent 70%),
+                radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.12) 0%, transparent 45%)
+              `,
+              animation: 'fogFloat3 30s ease-in-out infinite alternate'
+            }}
+          />
+        </div>
+
+        <div className="max-w-[1500px] mx-auto relative z-10">
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Monad Network Dashboard</h1>
@@ -632,7 +743,7 @@ export default function DashboardPage() {
         <div className="w-full">
           <div className="flex justify-between items-center mb-6">
             <div className="text-sm text-gray-400">
-              Real-time visualization • Updates every 2 seconds
+              Real-time visualization • Updates every 0.5 seconds
             </div>
           </div>
           
