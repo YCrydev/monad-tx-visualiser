@@ -46,28 +46,45 @@ interface Categories {
 let currentBlockNumber: number | null = null;
 let isLatestBlock: boolean = false;
 
+const MONAD_RPC_URL = 'https://monad-testnet.rpc.hypersync.xyz';
+
+interface JsonRpcResponse<T> {
+  jsonrpc: '2.0';
+  id: number;
+  result?: T | null;
+  error?: { code: number; message: string };
+}
+
+// Single entry point for JSON-RPC calls so HTTP failures and RPC-level
+// errors are reported as what they are instead of as missing data.
+async function rpcCall<T>(method: string, params: unknown[]): Promise<T> {
+  const response = await fetch(MONAD_RPC_URL, {
+    method: 'POST',
+    headers: {
+      'accept': 'application/json',
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ id: 0, jsonrpc: '2.0', method, params }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`RPC ${method} failed with HTTP ${response.status}`);
+  }
+
+  const data: JsonRpcResponse<T> = await response.json();
+  if (data.error) {
+    throw new Error(`RPC ${method} error ${data.error.code}: ${data.error.message}`);
+  }
+  if (data.result === undefined || data.result === null) {
+    throw new Error('No block data found');
+  }
+  return data.result;
+}
+
 export async function getBlockByNumber(blockNumber: number): Promise<Block> {
   try {
     const hexBlockNumber = '0x' + blockNumber.toString(16);
-    const response = await fetch('https://monad-testnet.rpc.hypersync.xyz ', {
-      method: 'POST',
-      headers: {
-        'accept': 'application/json',
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        id: 0,
-        jsonrpc: '2.0',
-        method: 'eth_getBlockByNumber',
-        params: [hexBlockNumber, true],
-      }),
-    });
-
-    const data = await response.json();
-    if (!data.result) {
-      throw new Error('No block data found');
-    }
-    return data.result;
+    return await rpcCall<Block>('eth_getBlockByNumber', [hexBlockNumber, true]);
   } catch (error) {
     console.error('Error fetching block data:', error);
     throw error;
@@ -76,36 +93,15 @@ export async function getBlockByNumber(blockNumber: number): Promise<Block> {
 
 export async function fetchLatestBlock(): Promise<Block> {
   try {
-    console.log("getNextBlock");
+    const block = await rpcCall<Block>('eth_getBlockByNumber', ['latest', true]);
 
-    const response = await fetch('https://monad-testnet.rpc.hypersync.xyz ', {
-      method: 'POST',
-      headers: {
-        'accept': 'application/json',
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        id: 0,
-        jsonrpc: '2.0',
-        method: 'eth_getBlockByNumber',
-        params: ['latest', true],
-      }),
-    });
-
-    const data = await response.json();
-    if (!data.result) {
-      throw new Error('No block data found');
-    }
-    
-    const latestBlockNumber = parseInt(data.result.number, 16);
-    
     // Initialize currentBlockNumber if not set
     if (currentBlockNumber === null) {
-      currentBlockNumber = latestBlockNumber;
+      currentBlockNumber = parseInt(block.number, 16);
       isLatestBlock = true;
     }
-    
-    return data.result;
+
+    return block;
   } catch (error) {
     console.error('Error fetching block data:', error);
     throw error;
